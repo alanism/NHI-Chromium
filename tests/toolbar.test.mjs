@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('toolbar setup waits for a closed profile, keeps existing pins and respects unpinning', t => {
+  const dir = mkdtempSync(join(tmpdir(),'nhi-toolbar-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const profile = join(dir,'nhi-chromium');
+  const file = join(profile,'Default','Preferences');
+  const lock = join(profile,'SingletonLock');
+  mkdirSync(join(profile,'Default'),{recursive:true});
+  const previous = {extensions:{pinned_extensions:['unrelated']},browser:{window_placement:{left:30}}};
+  writeFileSync(file,JSON.stringify(previous));
+  const launch = target=>execFileSync(process.execPath,['scripts/pin-reader.mjs',target],{env:{...process.env,XDG_CONFIG_HOME:dir}});
+  const prefs = () => JSON.parse(readFileSync(file));
+  symlinkSync('host-1234',lock);
+  launch(profile);
+  assert.deepEqual(prefs(),previous);
+  unlinkSync(lock);
+  launch(profile);
+  assert.deepEqual(prefs(),{...previous,extensions:{pinned_extensions:['unrelated','hmepfaiekicdokaaipajikklkaepjelc']}});
+  writeFileSync(file,JSON.stringify(previous));
+  launch(profile);
+  assert.deepEqual(prefs(),previous);
+  const stock = join(dir,'chromium');
+  mkdirSync(join(stock,'Default'),{recursive:true});
+  writeFileSync(join(stock,'Default','Preferences'),JSON.stringify(previous));
+  launch(stock);
+  assert.deepEqual(JSON.parse(readFileSync(join(stock,'Default','Preferences'))),previous);
+});

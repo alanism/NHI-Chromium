@@ -1,0 +1,31 @@
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:#fcfbf8; color:#202328; font:15px/1.5 "NHI-sans", sans-serif }
+header, footer, strong { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+header, footer { padding:clamp(18px,4vw,50px); flex-wrap:wrap }
+strong { font-size:17px; letter-spacing:-.5px; font-weight:600 }
+time,footer { font-size:13px; color:#626973 }
+main { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:24px; padding:24px 0 8vh }
+.book { width:min(320px,60vw); color:#164fea; margin-bottom:12px; }
+form { display:flex; align-items:center; width:min(88vw,620px); gap:16px; padding:0 14px 0 22px; height:62px; color:#737983; border:1px solid #dcdedf; background:white; border-radius:14px; box-shadow:0 6px 24px #29354909,0 2px 5px #29354905 }
+form:focus-within { border-color:#3667ee; box-shadow:0 0 0 3px #174ee817 }
+input { flex:1; width:0; padding:0; outline:0; font:17px "NHI-sans",sans-serif; background:none; color:#202328; border:0 }
+form svg { width:22px; vertical-align:middle }
+button { font:500 14px "NHI-sans",sans-serif; background:transparent; cursor:pointer; padding:9px; border:none; border-radius:8px; color:#475061 }
+button:hover { color:#164fea; background:#edf1fb }
+kbd { font:12px "NHI-mono",monospace; padding:2px 5px; color:#555e6d; margin-left:3px; border:1px solid #d2d6dd; border-radius:4px; background:#fff }
+kbd:first-of-type { margin-left:10px }
+@media(prefers-color-scheme:dark) {
+ body { background:#191b1f;color:#e7e9ef }
+ form, kbd { background:#22252b; border-color:#393f4b; }
+ time, footer, kbd, button, input::placeholder { color:#a6adbb }
+ button:hover { background:#242d41;color:#94abfd }
+ input { color:#fafafa }
+ .book { color:#819ffe }
+}
+@media (max-height:560px) {
+  header, footer { padding:12px 24px }
+  main { gap:14px; padding:10px 0 }
+  .book { width:min(42vh,48vw); margin:0 }
+  form { height:48px }
+}
+@media (max-height:380px) { .book,footer { display:none } }

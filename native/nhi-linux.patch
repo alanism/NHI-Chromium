@@ -1,0 +1,156 @@
+diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
+index 2a95c14be1b94fc7f4b2f8fd949c8aa215c4c6c9..b1f210f5c72269b69a4e1931bc6635f051d38829 100644
+--- a/chrome/app/chrome_main_delegate.cc
++++ b/chrome/app/chrome_main_delegate.cc
+@@ -178,6 +178,7 @@
+
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+ #include "extensions/common/constants.h"
++#include "extensions/common/switches.h"
+ #endif
+
+ #if BUILDFLAG(ENABLE_PDF)
+@@ -1309,7 +1310,27 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
+ #if BUILDFLAG(IS_LINUX)
+   // This will directly exit if the user asked for help.
+   HandleHelpSwitches(command_line);
+-#endif
++
++#if BUILDFLAG(ENABLE_EXTENSIONS)
++  // Load NHI through the standard unpacked extension path and its policy
++  // checks. An explicit selection of extensions takes precedence.
++  if (is_browser &&
++      !command_line.HasSwitch(extensions::switches::kLoadExtension) &&
++      !command_line.HasSwitch(extensions::switches::kDisableExtensions) &&
++      !command_line.HasSwitch(extensions::switches::kDisableExtensionsExcept)) {
++    base::FilePath exe_dir;
++    // --load-extension interprets commas as path separators.
++    if (base::PathService::Get(base::DIR_EXE, &exe_dir) &&
++        exe_dir.value().find(',') == std::string::npos) {
++      const base::FilePath bundle = exe_dir.AppendASCII("nhi-extension");
++      if (base::PathExists(bundle.AppendASCII("manifest.json"))) {
++        base::CommandLine::ForCurrentProcess()->AppendSwitchPath(
++            extensions::switches::kLoadExtension, bundle);
++      }
++    }
++  }
++#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
++#endif  // BUILDFLAG(IS_LINUX)
+ #endif  // BUILDFLAG(IS_POSIX)
+
+ #if BUILDFLAG(IS_WIN)
+diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
+index 1cbf3e728d7482c6474207250892e3a55d6c7c2d..e19f4654e26dd6df7fc22f2ece8644f93dece0f4 100644
+--- a/chrome/app/chromium_strings.grd
++++ b/chrome/app/chromium_strings.grd
+@@ -294,10 +294,10 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         </then>
+         <else>
+           <message name="IDS_PRODUCT_NAME" desc="The Chrome application name" translateable="false">
+-            Chromium
++            NHI Chromium
+           </message>
+           <message name="IDS_SHORT_PRODUCT_NAME" desc="The Chrome application short name." translateable="false">
+-            Chromium
++            NHI Chromium
+           </message>
+         </else>
+       </if>
+@@ -464,7 +464,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+           </then>
+           <else>
+             <message name="IDS_BROWSER_WINDOW_TITLE_FORMAT" desc="The format for titles displayed in tabs and popup windows">
+-              <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Chromium
++              <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - NHI Chromium
+             </message>
+           </else>
+         </if>
+@@ -503,7 +503,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+         </then>
+         <else>
+           <message name="IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT" desc="The format for the accessible name of a tabbed browser window">
+-            <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Chromium
++            <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - NHI Chromium
+           </message>
+         </else>
+       </if>
+@@ -593,7 +593,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+         </message>
+       </if>
+       <message name="IDS_ACCNAME_APP" desc="The accessible name for the app menu." translateable="false">
+-        Chromium
++        NHI Chromium
+       </message>
+       <!-- Hung Browser Detector -->
+       <if expr="is_win">
+@@ -1167,7 +1167,7 @@ Chromium is unable to recover your settings.
+           </then>
+           <else>
+             <message name="IDS_ABOUT" desc="In Title Case: The text label of the About Chrome menu item">
+-              About &amp;Chromium
++              About &amp;NHI Chromium
+             </message>
+           </else>
+         </if>
+@@ -1184,7 +1184,7 @@ Chromium is unable to recover your settings.
+           </then>
+           <else>
+             <message name="IDS_ABOUT" desc="The text label of the About Chrome menu item">
+-              About &amp;Chromium
++              About &amp;NHI Chromium
+             </message>
+           </else>
+         </if>
+diff --git a/chrome/app/theme/chromium/BRANDING b/chrome/app/theme/chromium/BRANDING
+index f8363d5b294fe210ebfdd18374e95b54d6ff5c17..d4ee475ac8e18e39b80581d79191beeea072e33c 100644
+--- a/chrome/app/theme/chromium/BRANDING
++++ b/chrome/app/theme/chromium/BRANDING
+@@ -1,9 +1,9 @@
+ COMPANY_FULLNAME=The Chromium Authors
+ COMPANY_SHORTNAME=The Chromium Authors
+-PRODUCT_FULLNAME=Chromium
+-PRODUCT_SHORTNAME=Chromium
+-PRODUCT_INSTALLER_FULLNAME=Chromium Installer
+-PRODUCT_INSTALLER_SHORTNAME=Chromium Installer
++PRODUCT_FULLNAME=NHI Chromium
++PRODUCT_SHORTNAME=NHI Chromium
++PRODUCT_INSTALLER_FULLNAME=NHI Chromium Installer
++PRODUCT_INSTALLER_SHORTNAME=NHI Chromium Installer
+ COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Chromium Authors. All rights reserved.
+ MAC_BUNDLE_ID=org.chromium.Chromium
+ MAC_CREATOR_CODE=Cr24
+diff --git a/chrome/common/chrome_paths_linux.cc b/chrome/common/chrome_paths_linux.cc
+index e8dd5145349295d18019186deb8b8448c711f539..c94e5a96444c69fd384e98022c5b78e17a8c6af5 100644
+--- a/chrome/common/chrome_paths_linux.cc
++++ b/chrome/common/chrome_paths_linux.cc
+@@ -66,7 +66,7 @@ bool GetUserMediaDirectory(const std::string& xdg_name,
+ //     otherwise $XDG_CONFIG_HOME if set
+ //     otherwise ~/.config
+ //   and <product> is:
+-//     "chromium" for Chromium
++//     "nhi-chromium" for NHI Chromium
+ //     "google-chrome" for stable channel official build
+ //     "google-chrome-beta" for beta channel official build
+ //     "google-chrome-unstable" for dev channel official build
+@@ -96,7 +96,7 @@ bool GetDefaultUserDataDirectory(base::FilePath* result) {
+ #elif BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   std::string data_dir_basename = "google-chrome";
+ #else
+-  std::string data_dir_basename = "chromium";
++  std::string data_dir_basename = "nhi-chromium";
+ #endif
+   // LINT.ThenChange(//chrome/installer/linux/snap/build.py:ConfigDirName)
+   *result = config_dir.Append(data_dir_basename + GetChannelSuffixForDataDir());
+diff --git a/chrome/installer/linux/snap/build.py b/chrome/installer/linux/snap/build.py
+index d4415c27487394ac8a86098a59c924bf16a8ac73..c9bb37463625f2eb0b9998100804c0c3222d77f6 100755
+--- a/chrome/installer/linux/snap/build.py
++++ b/chrome/installer/linux/snap/build.py
+@@ -35,7 +35,7 @@ def get_config_dir_name(config: installer.InstallerConfig) -> str:
+     # The basename of the default user data directory.
+     # LINT.IfChange(ConfigDirName)
+     if config.branding == "chromium":
+-        return "chromium"
++        return "nhi-chromium"
+     assert config.branding == "google_chrome"
+     suffix = {
+         "stable": "",

@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+import { createConnection } from 'node:net';
+import { agentSocket } from '../host/agents.mjs';
+
+const [command, ...args] = process.argv.slice(2);
+if (!command || ['--help', '-h', 'help'].includes(command)) {
+  console.log(`Usage: nhi-ctl COMMAND [ARGUMENTS]
+  tabs                       List regular web tabs
+  open URL                   Open an HTTP or HTTPS URL
+  focus TAB                  Focus a tab and its window
+  read TAB                   Read the page text
+  reader TAB on|off          Set reader mode
+  links TAB [OFFSET]         List page links
+  controls TAB [OFFSET]      List buttons and ordinary text fields
+  click TAB HANDLE           Activate a listed link or control
+  fill TAB HANDLE TEXT       Set an ordinary text field
+  scroll TAB PIXELS          Scroll down (+) or up (-)
+
+Start NHI with agent mode enabled. Commands return JSON.`);
+} else {
+  try {
+    const socket = createConnection(agentSocket());
+    socket.setTimeout(16_000, () => socket.destroy(new Error('NHI agent timed out.')));
+    socket.write(JSON.stringify({ command, args }) + '\n');
+    socket.setEncoding('utf8');
+    let data = '';
+    for await (const chunk of socket) data += chunk;
+    if (!data) throw new Error('NHI agent disconnected or timed out.');
+    const { result, error } = JSON.parse(data);
+    if (error) throw new Error(error);
+    console.log(JSON.stringify(result));
+  } catch (error) {
+    const offline = ['ENOENT', 'ECONNREFUSED'].includes(error.code);
+    console.error(JSON.stringify({ error: offline ? 'Start NHI with agent mode enabled.' : error.message }));
+    process.exitCode = 1;
+  }
+}

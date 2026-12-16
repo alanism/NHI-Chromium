@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.chromium/
+.test-results/
+*.log
+.env
+
+dist-extension/
+release/
+.env.*
+*.cred

@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "2mdn.net", "adnxs.com", "ads-twitter.com", "adsrvr.org", "adsystem.com",
+        "adservice.google.com", "amazon-adsystem.com", "casalemedia.com", "criteo.com",
+        "criteo.net", "doubleclick.net", "fastclick.net", "googleadservices.com",
+        "googlesyndication.com", "googletagservices.com", "indexexchange.com",
+        "moatads.com", "openx.net", "outbrain.com", "pubmatic.com", "rubiconproject.com",
+        "scorecardresearch.com", "smartadserver.com", "taboola.com", "yieldmo.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  }
+]

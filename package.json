@@ -1,0 +1,29 @@
+{
+  "name": "nhi-chromium",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "bin/nhi-chromium",
+    "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
+    "build:extension": "node scripts/build.mjs --extension",
+    "install:extension": "node scripts/install-extension.mjs",
+    "check:extension": "node scripts/install-extension.mjs --check",
+    "uninstall:extension": "node scripts/install-extension.mjs --uninstall",
+    "package:extension": "node scripts/package-extension.mjs"
+  },
+  "dependencies": {
+    "@ibm/plex-mono": "^2.5.0",
+    "@ibm/plex-sans": "^2.0.0",
+    "@ibm/plex-serif": "^2.0.0",
+    "@mozilla/readability": "^0.6.0",
+    "dompurify": "^3.5.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

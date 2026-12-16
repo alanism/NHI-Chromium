@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "NHI Reader",
+  "version": "0.10.0",
+  "minimum_chrome_version": "127",
+  "description": "Switch between Original and AI Reader, highlight passages and ask OpenAI, Claude, Meta or DeepSeek about your page.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvy8vZFWdnrcfVNJhRg92VJor33b8PKi96vzyw33tlFVUsDZqNds9O5IVJEMXFNvJCvJiJHZwZs63cPgQ3Q9xCqKAAOq2MwNaEfvp3sia04R7fqdTxWVesHXurR1jDoD5DwTCIrnyFrGznID5pc72Xfwj4KYPGZ4z9kZOfRVYK86yNAELljPNyUpKB9lOlmXz3D84O7rBApgQbgKc4iIJnIARIpcH0/YEOLCtAX/ATMwFDORlnmIgRkKG4FGsDB0Xc9B2n+pb+0ndmjd3iuTgZ1nTKt2LMOmKtcDdiLeZ9PWGZmScT1GQIUOEGP96KBBglZhemkNQjLSfVrxcI20UOQIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "sidePanel",
+    "search",
+    "tabs",
+    "storage",
+    "scripting",
+    "nativeMessaging",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "NHI · Open AI panel",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "commands": {
+    "reader": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Switch between the article and the original site"
+    },
+    "panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "Open the AI and fonts panel"
+    }
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "start.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "ads.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "detection.js",
+        "vendor/Readability.js",
+        "vendor/purify.min.js",
+        "fonts.js",
+        "reader.js",
+        "marks.js",
+        "annotations.js",
+        "sites.js",
+        "content.js"
+      ]
+    }
+  ]
+}

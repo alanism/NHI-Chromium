@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHI Reader</title>
+<link rel="stylesheet" href="type.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="sites.css">
+<script src="marks.js"></script>
+<script src="sites.js"></script>
+<script src="panel.js" type="module"></script>
+</head>
+<body>
+<nav aria-label="Panel views">
+  <button data-view="ask" aria-pressed="true"><i data-icon="chat"></i>Ask AI</button>
+  <button data-view="fonts" aria-pressed="false"><i data-icon="type"></i>Fonts</button>
+  <button data-view="sites" aria-pressed="false"><i data-icon="globe"></i>Sites</button>
+  <span id="agent-on" hidden title="Local processes have browser access">Agents on</span>
+  <button data-view="settings" title="Settings" aria-label="Settings" aria-pressed="false"><i data-icon="settings"></i></button>
+</nav>
+<main id="ask">
+  <header id="source">
+    <div class="row"><span id="domain">Current page</span>
+      <div id="mode" role="group" aria-label="Page view" aria-describedby="hint" hidden>
+        <button id="original" aria-pressed="false">Original</button>
+        <button id="reader" aria-pressed="false">AI Reader</button>
+      </div>
+    </div>
+    <h1 id="title">Open a web page</h1>
+    <p id="hint" role="status" aria-atomic="true"></p>
+    <div id="tools">
+      <button id="highlighter" type="button" aria-pressed="false" aria-controls="highlights" disabled>
+        <i data-icon="marker"></i>Highlighter<small id="highlight-service"></small>
+      </button>
+      <button type="button" id="export" popovertarget="formats" disabled>
+        <i data-icon="download"></i>Export<i data-icon="down"></i>
+      </button>
+      <div id="formats" popover>
+        <h2>Save article</h2>
+        <p id="export-info"></p>
+        <button type="button" data-export="md">Markdown <span>.md</span></button>
+        <button type="button" data-export="html">HTML <span>.html</span></button>
+      </div>
+    </div>
+  </header>
+  <div id="messages">
+    <div id="highlight-progress" role="status" hidden>Finding key passages…</div>
+    <section id="highlights" hidden>
+      <div class="row">
+        <h2>At a glance</h2>
+        <button id="refresh-highlights" title="Run Highlighter again with AI" aria-label="Run Highlighter again"><i data-icon="refresh"></i></button>
+        <button id="clear-highlights" title="Delete highlights for this page" aria-label="Clear highlights"><i data-icon="trash"></i></button>
+      </div>
+      <div id="passages"></div>
+    </section>
+    <section id="analysis">
+      <div class="row"><h2>UCC presets</h2><label class="switch"><input type="checkbox" aria-label="Use UCC presets" id="ucc" checked><span></span></label></div>
+      <div id="presets">
+        <label for="lens">Lens</label><select id="lens"></select>
+        <p id="thesis"></p>
+        <div>Understanding level</div><div id="depth" class="row" aria-label="Understanding level"></div>
+        <label for="focus">Use case</label><select id="focus"></select>
+        <p id="format"></p>
+      </div>
+      <button id="analyze" class="primary"><i data-icon="spark"></i>Analyze page</button>
+    </section>
+    <section id="chat" aria-live="polite"></section>
+  </div>
+  <footer>
+    <div id="error" role="status" hidden></div>
+    <div id="actions" hidden><button id="show-presets">Presets</button><button id="clear">Clear chat</button></div>
+    <form id="composer">
+      <textarea rows="2" maxlength="10000" placeholder="Ask about this page…" aria-label="Ask about this page"></textarea>
+      <div class="row"><i data-icon="page"></i><span id="scope">Full page</span>
+      <button type="submit" id="send" aria-label="Send" title="Send"><i data-icon="send"></i></button></div>
+    </form>
+    <div id="model-bar">
+      <select id="model" aria-label="Ask AI model" disabled><option>Connecting…</option></select>
+      <button id="connection">Settings</button>
+    </div>
+  </footer>
+</main>
+<main id="fonts" hidden>
+  <div class="row"><h1>Reading style</h1><button id="reset">Reset</button></div>
+  <div id="preview">The art of reading</div>
+  <div id="theme" class="row" aria-label="Paper color">
+    <button data-theme="light">Paper</button><button data-theme="sepia">Sepia</button><button data-theme="dark">Night</button>
+  </div>
+  <div id="ranges"></div>
+  <div class="row"><h2>Type collection</h2><span id="count"></span></div>
+  <input type="search" placeholder="Find a typeface" aria-label="Find a typeface" id="filter">
+  <div id="faces"></div>
+</main>
+<main id="sites" hidden></main>
+<main id="settings" hidden>
+  <h1>Settings</h1>
+  <section id="defaults">
+    <h2>Default models</h2>
+    <label for="ask-provider"><i data-icon="chat"></i>Ask AI</label>
+    <select id="ask-provider" disabled><option>Connecting…</option></select>
+    <label for="highlight-provider"><i data-icon="marker"></i>Highlighter</label>
+    <select id="highlight-provider" disabled><option>Connecting…</option></select>
+    <p id="model-notice" role="status"></p>
+  </section>
+  <section>
+    <h2>API keys</h2>
+    <p id="key-storage-status" role="status"></p>
+    <div id="key-list"></div>
+    <form id="key-form" autocomplete="off" hidden>
+      <input type="password" id="key" aria-label="API key" placeholder="API key" aria-describedby="credentials key-error" autocomplete="off" pattern=".*\S.*" required>
+      <label id="remember-option" hidden><input type="checkbox" id="remember-key">Save on this device</label>
+      <p id="credentials"></p>
+      <p id="key-error" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="primary">Use for this session</button>
+        <button type="button" id="forget" hidden>Forget key</button>
+      </div>
+      <p id="provider-help" hidden></p>
+    </form>
+    <p role="status" id="notice"></p>
+  </section>
+  <section>
+    <h2>Automatic Reader</h2>
+    <label class="row" for="auto">Detect articles on unlisted sites <input id="auto" type="checkbox"></label>
+    <p>The Sites tab starts with 100 publisher domains. Reader opens articles it can identify on your device. Homepages, sections and sites marked Original keep their layout.</p>
+    <label class="row" for="decisions">Use OpenAI Decisions <input id="decisions" type="checkbox"></label>
+    <p>With an OpenAI key, Decisions checks uncertain pages and potential articles on unlisted sites. These pages need an article score of at least 90% to open in Reader. Only counts and yes/no signals are sent. Page text, titles and URLs stay local for this check. API charges may apply.</p>
+    <p>Turn this off for local detection only. You can always switch the current page with the toolbar icon or Alt + Shift + R.</p>
+  </section>
+  <section>
+    <h2>Page access</h2>
+    <p>Ask AI sends the loaded page text and recent chat to its model for questions and presets. Each model gets its own conversation history. Highlighter sends only the article text to its model. Both include the title and URL without query or fragment. The reader skips form fields, hidden text and other tabs.</p>
+    <p>Political highlights flag possible framing in specific wording. Select a passage to review it in context.</p>
+    <p>Export saves the article, highlights and completed answers locally.</p>
+    <p>Chat stays in this panel until you close it or leave the page.</p>
+  </section>
+  <section><h2>Agent control</h2><p id="agent"></p></section>
+</main>
+</body>
+</html>

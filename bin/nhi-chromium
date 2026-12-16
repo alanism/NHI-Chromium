@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+cd "$root"
+profile=${NHI_PROFILE:-${XDG_CONFIG_HOME:-$HOME/.config}/nhi-chromium}
+if [[ ${1:-} == --help ]]; then
+  echo "Usage: nhi-chromium [--agents] [http(s)://URL ...]"
+  echo "Set NHI_CHROMIUM_BIN to use a compiled NHI binary. See README.md."
+  exit
+fi
+if [[ ${1:-} == --agents ]]; then export NHI_AGENTS=1; shift; fi
+for url in "$@"; do
+  if [[ ! $url =~ ^https?:// ]]; then
+    echo "Expected an HTTP(S) URL, got an unsupported argument." >&2
+    exit 2
+  fi
+done
+if [[ ! -f dist/catalogue.js ]]; then npm run build; fi
+node scripts/register.mjs "$profile"
+node scripts/pin-reader.mjs "$profile"
+# Native messaging does not pass the profile path to the host. Keep saved
+# keys scoped to the same user data directory that this launcher opens.
+export NHI_PROFILE="$profile"
+export CHROME_DESKTOP=nhi-chromium.desktop
+flags=(--user-data-dir="$profile" --class=nhi-chromium --no-first-run --no-default-browser-check)
+if [[ -n ${NHI_CHROMIUM_BIN:-} ]]; then
+  browser=$NHI_CHROMIUM_BIN
+else
+  browser=/usr/lib/chromium/chromium
+  [[ -x $browser ]] || browser=$(command -v chromium)
+  flags+=(--load-extension="$root/dist")
+fi
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then flags+=(--ozone-platform=wayland); fi
+if [[ ${NHI_HEADLESS:-} == 1 ]]; then flags+=(--headless=new --ozone-platform=headless --disable-gpu --disable-background-networking --disable-component-update); fi
+exec "$browser" "${flags[@]}" "$@"
