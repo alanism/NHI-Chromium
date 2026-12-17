@@ -4,7 +4,7 @@ Reader, typography and local article detection work without an AI account. Ask A
 
 ## Quick install
 
-1. Download the **NHI-Reader** ZIP and its matching `.sha256` file from [GitHub Releases](https://github.com/alanism/NHI-Chromium/releases/latest). Choose the built ZIP rather than GitHub’s automatic source archive. Check the file hash before extracting. Use `sha256sum -c NHI-Reader-0.10.0.zip.sha256` on Linux, `shasum -a 256 -c NHI-Reader-0.10.0.zip.sha256` on macOS or compare `Get-FileHash NHI-Reader-0.10.0.zip` on Windows. Substitute the downloaded version.
+1. Download the **NHI-Reader** ZIP and its matching `.sha256` file from [GitHub Releases](https://github.com/alanism/NHI-Chromium/releases/latest). Choose the built ZIP rather than GitHub’s automatic source archive. Check the file hash before extracting. Use `sha256sum -c NHI-Reader-0.11.0.zip.sha256` on Linux, `shasum -a 256 -c NHI-Reader-0.11.0.zip.sha256` on macOS or compare `Get-FileHash NHI-Reader-0.11.0.zip` on Windows. Substitute the downloaded version.
 2. Extract the archive. Open a terminal in the folder containing this file. Use [Node.js](https://nodejs.org/) 22 or newer as your ordinary desktop user. No npm packages are needed for the release ZIP. Keep Node installed.
 3. Run the pair for your browser. For a source checkout, first run `npm ci --omit=dev --ignore-scripts` in a fresh clone.
 
@@ -44,7 +44,7 @@ Google Chrome uses `chrome` in place of `chromium` under `nhi-reader`. The insta
 
 Open **Settings → API keys** and enter each key directly. Supported Linux systems use user-scoped systemd encryption under `nhi-credentials` next to the installed `app` directory. On macOS, Windows and systems without working encryption use session keys. No plaintext fallback is used. Browser profiles using the same helper share its keys. Chromium, Chrome and the standalone app have separate stores. The extension helper ignores API keys in the shell environment.
 
-An OpenAI key can enable billable automatic page checks using structural counts. Turn off **Use OpenAI Decisions** in Settings for local classification. Asking a question can send the entire visible page text, including private text on signed-in sites, to the chosen provider. Highlighter sends the extracted article. See [data sharing and model settings](https://github.com/alanism/NHI-Chromium#models-and-page-privacy).
+An OpenAI key can enable billable automatic page checks using structural counts. Turn off **Use OpenAI Decisions** in Settings for local classification. Asking a question can send the entire visible page text, including private text on signed-in sites, to the chosen provider. With UCC presets on, **Analyze page** requests handwritten margin notes in the same response. Highlighter sends the extracted article. See [data sharing and model settings](https://github.com/alanism/NHI-Chromium#models-and-page-privacy).
 
 ## Updates and removal
 

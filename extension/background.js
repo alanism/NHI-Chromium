@@ -1,4 +1,4 @@
-import { fonts } from './catalogue.js';
+import { fonts, handwriting } from './catalogue.js';
 import { runAgent } from './agents.js';
 import { showMode, openPanel, switchMode } from './toolbar.js';
 
@@ -34,16 +34,16 @@ function connect() {
 }
 
 async function fontData(id) {
-  const font = fonts.find(f => f.id === id);
-  if (!font) return [];
-  return Promise.all(font.faces.map(async ({file, weight, style}) => {
+  const faces = id === 'handwriting' ? handwriting : fonts.find(f => f.id === id)?.faces;
+  if (!faces) return [];
+  return Promise.all(faces.map(async ({file, weight, style, unicodeRange}) => {
     const response = await fetch(chrome.runtime.getURL('fonts/' + file));
     const bytes = new Uint8Array(await response.arrayBuffer());
     let binary = '';
     for (let i = 0; i < bytes.length; i += 8192) {
       binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
     }
-    return {weight,style,data:btoa(binary)};
+    return {weight,style,unicodeRange,data:btoa(binary)};
   }));
 }
 

@@ -43,6 +43,7 @@ The tested platform is Omarchy Linux with system Chromium. Other desktop targets
 | Control article detection | In **Settings → Automatic Reader**, choose whether to check unlisted sites and whether to use OpenAI |
 | Set up AI | In **Settings → API keys**, select a provider, enter its key, leave **Save on this device** checked and choose **Save key** |
 | Analyze a page | Choose a UCC lens, understanding level and use case, then click **Analyze page** |
+| Review the handwritten notes | Hover or focus a note to underline the passage. Use **Hide margin notes** in the panel for a clean view |
 | Scan an article | Click **Highlighter** above the article title or in the panel, then choose a passage under **At a glance** to jump to it |
 | Save an article and its analysis | Click **Export** and choose **Markdown** or **HTML** |
 | Ask without a preset | Turn off **UCC presets**, type a question and press **Enter**. Use **Shift+Enter** for a newline |
@@ -86,7 +87,15 @@ Reader checks the visible article for subtitles, editorial introductions and cor
 
 A local [rule set](extension/ads.json) blocks requests to common third-party advertising domains. Cosmetic filters also hide familiar ad slots. These rules cannot remove every ad or distinguish all sponsored content. On interactive sites, feeds, short pages or very large documents (over 30,000 elements), the original layout usually remains available. If a site changes its address without replacing the text, reload the tab to clear a pending navigation.
 
-[IBM Plex](https://www.ibm.com/plex/) Sans is the default. Plex Serif and Mono are bundled too. The release ZIP ships only IBM Plex. Unless you pass `--plex-only`, the local source build scans `~/Projects/fonts` for local OTF, TTF, WOFF and WOFF2 files. It skips hidden directories, baseline comparisons, symbolic links and files larger than 12 MiB, and merges matching full face names. Run `npm run install:extension` for the regular browser or `npm run build` for the standalone app and restart after changing fonts. Set `NHI_FONT_DIR` during build to select a different collection. Keep generated `dist/` and `dist-extension/` directories private when they contain licensed fonts.
+[IBM Plex](https://www.ibm.com/plex/) Sans is the default. Plex Serif and Mono are bundled too. The release ZIP includes these three families and [Caveat](https://fonts.google.com/specimen/Caveat) Medium for margin notes. All fonts load locally. Unless you pass `--plex-only`, the local source build scans `~/Projects/fonts` for local OTF, TTF, WOFF and WOFF2 files. It skips hidden directories, baseline comparisons, symbolic links and files larger than 12 MiB, and merges matching full face names. Run `npm run install:extension` for the regular browser or `npm run build` for the standalone app and restart after changing fonts. Set `NHI_FONT_DIR` during build to select a different collection. Keep generated `dist/` and `dist-extension/` directories private when they contain licensed fonts.
+
+## Margin notes
+
+In **Ask AI**, enable **UCC presets**, pick a lens, understanding level and use case, then choose **Analyze page**. One request to the selected Ask AI model produces the panel answer and up to ten handwritten notes. Notes aim for three to five words, with a hard limit of 140 characters each. Only passages that match once in both the supplied text and Reader article qualify. An analysis can have no matching notes.
+
+Blue notes point out implications or questions. Rust notes flag possible political, social, cultural, economic or other framing. These are interpretations of specific wording. The model is instructed to name the perspective or framing technique and avoid guessing a writer’s beliefs. Hover over a note or focus it with the keyboard to underline the words it refers to. Click to bring them into view.
+
+Notes alternate between the margins in AI Reader. On narrow screens they follow the relevant paragraph. An analysis started in Original leaves the page in Original until you choose **Show margin notes** in the panel or open Reader. You can hide, show or delete notes independently of Highlighter and chat. The next preset analysis replaces the notes on that page. Typed questions leave them alone. Export before reloading or navigating away.
 
 ## Highlighter and export
 
@@ -104,7 +113,7 @@ The panel explains which wording prompted each political flag. These are interpr
 
 The same highlights appear in the text and under **At a glance**. If the first match is offscreen, the reader scrolls to it. Click **Highlighter** in either place to hide or show marks without a new request. The refresh icon requests a new analysis. The trash icon removes highlights from the page. **Clear chat** clears the conversation separately.
 
-**Export** saves a local file with the article text and section headings, source information, highlight notes including any hidden highlights, and completed questions and answers with the model and UCC settings used for each. HTML retains inline colors and numbered references and works offline. Markdown uses labeled excerpts and explanations. Both omit embedded images and scripts. You can also save just the article without a key. Export before switching tabs, navigating or closing the panel to keep the conversation.
+**Export** saves a local file with the article text and section headings, source information, highlights, margin notes with the quoted passages (including hidden notes and highlights), and completed questions and answers with the model and UCC settings used for each. HTML retains inline colors and numbered references and works offline. Markdown uses labeled excerpts and explanations. Both omit embedded images and scripts. You can also save just the article without a key. Export before switching tabs, navigating or closing the panel to keep the conversation.
 
 ## Models and page privacy
 
@@ -133,7 +142,7 @@ Existing browser profiles registered to the same helper share its keys. Chromium
 | Meta | [Muse Ember 1.1](https://dev.meta.ai/docs/muse-ember) · `muse-ember-1.1` | `META_API_KEY` or `MODEL_API_KEY` |
 | DeepSeek | [V4.1 Flash](https://api-docs.deepseek.com/) · `deepseek-flash` | `DEEPSEEK_API_KEY` |
 
-Model IDs were checked December 16, 2026. [DeepSeek’s supported alias](https://api-docs.deepseek.com/updates/) follows the latest Flash release. It currently serves V4.1-Flash-1214. NHI uses the [Responses API](https://api-docs.deepseek.com/api/create-response/) with thinking turned off for faster reading and JSON Schema for Highlighter. Ember uses [low reasoning effort](https://dev.meta.ai/docs/reasoning). Set `NHI_GPT_MODEL` to override the OpenAI model. API access and charges depend on your account.
+Model IDs were checked December 16, 2026. [DeepSeek’s supported alias](https://api-docs.deepseek.com/updates/) follows the latest Flash release. It currently serves V4.1-Flash-1214. NHI uses the [Responses API](https://api-docs.deepseek.com/api/create-response/) with thinking turned off for faster reading and JSON Schema for Highlighter and preset analysis. Ember uses [low reasoning effort](https://dev.meta.ai/docs/reasoning). Set `NHI_GPT_MODEL` to override the OpenAI model. API access and charges depend on your account.
 
 Switching models does not resubmit the article or repeat a paid request. Existing highlights stay in place until you clear them or use the refresh icon under **At a glance** to rerun Highlighter with its current default. The panel shows the conversation across models, and each question includes only the prior turns for that model. Exports identify the model behind each answer and the highlights.
 
@@ -158,12 +167,12 @@ bin/nhi-chromium
 
 Run `scripts/install-local.sh` for the per-user launcher and command links. It adds `~/.local/bin/nhi-chromium`, `~/.local/bin/nhi-ctl` and `$XDG_DATA_HOME/applications/nhi-chromium.desktop` (normally under `~/.local/share`). Keep the project in place. The default profile is `~/.config/nhi-chromium` or `$XDG_CONFIG_HOME/nhi-chromium`. Use an absolute `NHI_PROFILE` to isolate another profile. Chromium reads launch-time environment variables when the first process starts.
 
-The integration tests run the real extension, native host and agent CLI. The [automatic Reader test](tests/auto-reader.test.mjs) watches for even a brief takeover on interactive pages and exercises clicks during loading and pending decisions. The [publisher tests](tests/publisher.test.mjs) check local decisions, ambiguous pages, access prompts and media in Chromium. The panel test checks the text sent, site preferences, provider isolation, response rendering, presets, follow-up context, inline highlighting, both file downloads and navigation. All provider calls use offline transports. For native build and upgrade instructions, see [the fork guide](docs/native.md).
+The integration tests run the real extension, native host and agent CLI. The [automatic Reader test](tests/auto-reader.test.mjs) watches for even a brief takeover on interactive pages and exercises clicks during loading and pending decisions. The [publisher tests](tests/publisher.test.mjs) check local decisions, ambiguous pages, access prompts and media in Chromium. The panel test checks the text sent, site preferences, provider isolation, response rendering, presets, follow-up context, margin notes, inline highlighting, both file downloads and navigation. All provider calls use offline transports. For native build and upgrade instructions, see [the fork guide](docs/native.md).
 
 ### Extension releases
 
-Run `npm run build:extension` to build the unpacked extension without installing. To package a release, start from a clean commit on Linux with the locked dependencies, Git, tar and zip. Run `npm run package:extension`. It exports selected files from Git and builds a fresh IBM Plex-only ZIP and SHA-256 checksum in `release/`. Publish those two files together. Never upload your personal build directory.
+Run `npm run build:extension` to build the unpacked extension without installing. To package a release, start from a clean commit on Linux with the locked dependencies, Git, tar and zip. Run `npm run package:extension`. It exports selected files from Git and builds a fresh ZIP with only IBM Plex and Caveat and SHA-256 checksum in `release/`. Publish those two files together. Never upload your personal build directory.
 
 ### Source notes
 
-The Chromium changes apply on top of the [official mirror](https://github.com/chromium/chromium). The UCC prompts come from [the UCC EPUB reader](https://github.com/alanism/UCC-Reader-Engine-Windows/blob/8bcffe6eb5652b793d2341b74280861a0cfcc706/apps/readest-app/src/services/ai/learningConstants.ts) and retain its [license notice](extension/UCC-LICENSE.txt). The build copies the IBM Plex, Readability and DOMPurify notices into `dist/vendor/`. No personal fonts, credentials or browser profiles belong in version control.
+The Chromium changes apply on top of the [official mirror](https://github.com/chromium/chromium). The UCC prompts come from [the UCC EPUB reader](https://github.com/alanism/UCC-Reader-Engine-Windows/blob/8bcffe6eb5652b793d2341b74280861a0cfcc706/apps/readest-app/src/services/ai/learningConstants.ts) and retain its [license notice](extension/UCC-LICENSE.txt). The build copies the IBM Plex, Caveat, Readability and DOMPurify notices into `dist/vendor/`. No personal fonts, credentials or browser profiles belong in version control.

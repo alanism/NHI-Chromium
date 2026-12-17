@@ -42,6 +42,10 @@
         <button type="button" data-export="html">HTML <span>.html</span></button>
       </div>
     </div>
+    <div id="margin-tools" class="row" hidden>
+      <button type="button" id="toggle-notes" aria-pressed="false"><i data-icon="pen"></i><span>Margin notes</span></button>
+      <button type="button" id="clear-notes" aria-label="Clear margin notes" title="Clear margin notes"><i data-icon="trash"></i></button>
+    </div>
   </header>
   <div id="messages">
     <div id="highlight-progress" role="status" hidden>Finding key passages…</div>
@@ -63,6 +67,7 @@
         <p id="format"></p>
       </div>
       <button id="analyze" class="primary"><i data-icon="spark"></i>Analyze page</button>
+      <p id="note-hint">Adds handwritten notes to matching passages in AI Reader.</p>
     </section>
     <section id="chat" aria-live="polite"></section>
   </div>

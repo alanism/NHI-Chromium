@@ -55,6 +55,14 @@ globalThis.fetch = async (url, options) => {
     return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({highlights})}]}]});
   }
   const text = deepseek ? 'DeepSeek isolated answer.' : meta ? 'Ember isolated answer.' : 'A test answer <b>in plain text</b>.';
+  if (body.text?.format?.name === 'article_analysis') {
+    const notes = [
+      {kind:'insight',quote:'Maya Tran mapped the new channel',note:'First evidence of change'},
+      {kind:'economic',quote:'reckless handout to wealthy landowners',note:'Frames subsidies as waste'},
+      {kind:'insight',quote:'Outside the article at the very end.',note:'Exclude the page footer'},
+    ];
+    return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({answer:text,notes})}]}]});
+  }
   return Response.json({output:[{content:[{type:'output_text',text}]}]});
 };
 await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
@@ -173,15 +181,27 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   }
   await checkModels('openai','deepseek');
   await saveKey('openai','sk-offline');
+  assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='NHI-handwriting')),false);
   await click('#analyze');
   await until('document.querySelector(".answer")?.textContent.includes("A test answer")');
+  await page.waitForFunction(()=>[...document.fonts].some(f=>f.family==='NHI-handwriting' && f.status==='loaded'));
   assert.equal(await run('document.querySelector(".answer b")'), null);
+  const notes = async () => (await readerNodes(cdp)).filter(node=>node.attrs['data-nhi-note']);
+  assert.deepEqual((await notes()).map(n=>n.attrs['data-nhi-note']),['insight','economic']);
+  await click('#toggle-notes');
+  await until('document.querySelector("#toggle-notes").ariaPressed === "false"');
+  assert.equal((await notes()).length,0);
+  await click('#toggle-notes');
+  await until('document.querySelector("#toggle-notes").ariaPressed === "true"');
+  assert.equal((await notes()).length,2);
   await set('textarea','What changed?');
   await click('#send');
   await until('document.querySelectorAll(".answer").length === 2');
   const requests = await sentRequests();
   assert.equal(requests.length,2);
   const [first,second] = requests;
+  assert.equal(first.text.format.name,'article_analysis');
+  assert.equal(second.text?.format,undefined);
   assert.equal(first.model,'gpt-6.2-sol');
   assert.equal(await run('document.querySelector("#model").selectedOptions[0].textContent'),'OpenAI · GPT-6.2 Sol');
   assert.match(first.instructions,/Journalist/);
@@ -191,6 +211,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   assert.doesNotMatch(first.input[0].content,/private|hidden text|advertisement|redacted/);
   assert.equal(second.input.at(-1).content,'What changed?');
   assert.match(second.input.at(-2).content,/A test answer/);
+  assert.doesNotMatch(second.input.at(-2).content,/Frames subsidies|First evidence/);
   // Only the Ask AI key is available. Inline highlighting must request
   // DeepSeek credentials without falling back to the configured chat model.
   await clickReader(page,cdp,'highlight');
@@ -223,6 +244,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await until('document.querySelector("#reader").ariaPressed === "false"');
   await click('#reader');
   await until('!document.querySelector("#highlights").hidden');
+  assert.equal((await notes()).length,2);
   // Export must use the preset applied to the answer, not the current selection.
   await set('#lens','contrarian');
   for (const format of ['md','html']) {
@@ -230,6 +252,8 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
     assert.match(downloaded,/Maya Tran/);
     assert.match(downloaded,/37 seedlings/);
     assert.match(downloaded,/Loaded language about subsidies/);
+    assert.match(downloaded,/Frames subsidies as waste/);
+    assert.doesNotMatch(downloaded,/Exclude the page footer/);
     assert.match(downloaded,/What changed\?/);
     assert.match(downloaded,/A test answer/);
     assert.match(downloaded,/Journalist · MBA · Executive · gpt-6\.2-sol/);
@@ -247,6 +271,10 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   assert.doesNotMatch(calls[2].input[0].content,/Outside the article|What changed\?|session=|hidden text/);
   await click('#clear-highlights');
   await until('document.querySelector("#highlights").hidden');
+  assert.equal((await notes()).length,2);
+  await click('#clear-notes');
+  await until('document.querySelector("#margin-tools").hidden');
+  assert.equal((await notes()).length,0);
   assert.equal(await run('document.querySelector("#passages").querySelectorAll("button").length'),0);
   // The open panel follows each decision. A rejected score must never look
   // like a passing score, even if rounding would take it up to 90%.
@@ -426,6 +454,30 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   ]);
   assert.doesNotMatch(JSON.stringify(sent),/sk-offline|sk-ant-offline|LLM_123_offline|sk-deepseek-offline/);
   assert.doesNotMatch(await run('chrome.storage.local.get(null).then(values=>JSON.stringify(values))'),/offline/);
+
+  // An analysis in Original leaves the page untouched. Only an explicit
+  // request to review the notes may open Reader. Old notes expire on edits.
+  await set('#model','deepseek');
+  await click('#original');
+  await page.waitForSelector('#nhi-reader',{state:'detached'});
+  await until('document.querySelector("#reader").ariaPressed === "false" && !document.querySelector("#model").disabled');
+  await click('#show-presets');
+  await click('#analyze');
+  await until('document.querySelector("#toggle-notes").innerText.includes("Show margin notes (2) in Reader") && !document.querySelector("#toggle-notes").disabled');
+  assert.equal(await page.locator('#nhi-reader').count(),0);
+  await click('#toggle-notes');
+  await page.waitForSelector('#nhi-reader');
+  assert.equal((await notes()).length,2);
+  await click('#original');
+  await page.waitForSelector('#nhi-reader',{state:'detached'});
+  await until('document.querySelector("#reader").ariaPressed === "false"');
+  await page.locator('article p').first().evaluate(p=>p.prepend('Update from the river. '));
+  await click('#toggle-notes');
+  await until('document.querySelector("#error").textContent.includes("article changed")');
+  await until('document.querySelector("#margin-tools").hidden');
+  assert.equal(await page.locator('#nhi-reader').count(),0);
+  await set('#model','anthropic');
+  await checkModels('anthropic','deepseek');
 
   // Open the extension document afresh to exercise initialization using
   // both non-default preferences, independent of the first panel's state.

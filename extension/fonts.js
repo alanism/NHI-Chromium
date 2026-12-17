@@ -7,9 +7,9 @@
     if (!loading.has(id)) loading.set(id, (async () => {
       const faces = await chrome.runtime.sendMessage({type:'font', id});
       if (!faces?.length) throw new Error('Font unavailable');
-      await Promise.all(faces.map(async ({data, weight, style}) => {
+      await Promise.all(faces.map(async ({data, weight, style, unicodeRange}) => {
         const bytes = Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
-        const face = new FontFace('NHI-' + id, bytes, {weight:String(weight), style});
+        const face = new FontFace('NHI-' + id, bytes, {weight:String(weight), style, unicodeRange});
         document.fonts.add(await face.load());
       }));
     })().catch(error => { loading.delete(id); throw error; }));

@@ -51,9 +51,10 @@ function pack(temp) {
   const archive = name + '.zip';
   const dist = join(source, 'dist-extension');
   const manifest = json(join(dist, 'manifest.json'));
+  const bundledFont = /^(?:IBMPlex\w+-\w+|caveat-(?:latin|cyrillic)(?:-ext)?-500-normal)\.woff2$/;
   if (manifest.chrome_url_overrides || manifest.permissions.includes('search') ||
-      readdirSync(join(dist, 'fonts')).some(file => !/^IBMPlex\w+-\w+\.woff2$/.test(file))) {
-    throw new Error('Expected the extension build with IBM Plex fonts only.');
+      readdirSync(join(dist, 'fonts')).some(file => !bundledFont.test(file))) {
+    throw new Error('Expected the extension build with IBM Plex and Caveat fonts only.');
   }
   const files = [...runtime];
   for (const file of readdirSync(dist, {recursive:true})) {

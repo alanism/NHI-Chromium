@@ -13,6 +13,7 @@ const el = (tag, text = '', className = '') => {
 };
 
 const paths = {
+  pen:'M4 20l1-5L17 3l4 4L9 19l-5 1zm10-14 4 4M12 21h9',
   marker:'M15 3l6 6-9 9-6-6zM7 13l-4 5h6l2-2', download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   down:'M5 9l7 7 7-7', refresh:'M20 4v6h-6M20 10a8 8 0 1 0-1 7',
   trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',
@@ -153,6 +154,7 @@ for (const depth of Object.keys(EXPLANATION_DEPTH_INSTRUCTIONS)) {
 function syncPreset() {
   $('#ucc').checked = preset.enabled;
   $('#presets').hidden = !preset.enabled;
+  $('#note-hint').hidden = !preset.enabled;
   $('#lens').value = preset.lens;
   $('#focus').value = preset.focus;
   $('#thesis').textContent = currentLens().identity.core_thesis;
@@ -222,6 +224,11 @@ function render() {
   $('#analyze').disabled = busy || !live;
   $('#highlighter').disabled = $('#export').disabled = busy || !live;
   $('#highlighter').ariaPressed = String(!!source?.shown);
+  $('#margin-tools').hidden = !source?.noteCount;
+  $('#toggle-notes').disabled = $('#clear-notes').disabled = busy;
+  $('#toggle-notes').ariaPressed = String(!!source?.notesShown);
+  $('#toggle-notes span').textContent = (source?.notesShown ? 'Hide' : 'Show') +
+    ' margin notes (' + (source?.noteCount || 0) + ')' + (source?.active ? '' : ' in Reader');
   const highlighter = models.current('highlight');
   const runLabel = highlighter ? 'Run Highlighter with ' + highlighter.service + ' · ' + highlighter.label :
     'Choose a Highlighter model in Settings';
@@ -235,8 +242,9 @@ function render() {
   $('#refresh-highlights').disabled = $('#clear-highlights').disabled = busy;
   const parts = [];
   if (source?.highlights?.length) parts.push('highlights');
+  if (source?.noteCount) parts.push('margin notes');
   if (history.length) parts.push('AI conversation');
-  $('#export-info').textContent = parts.length ? 'Includes ' + parts.join(' and ') + '.' :
+  $('#export-info').textContent = parts.length ? 'Includes ' + new Intl.ListFormat('en').format(parts) + '.' :
     'Article only. Run Highlighter or ask a question to include analysis.';
   $('#send').disabled = exporting || !live || (!request && !input.value.trim());
   $('#send').replaceChildren(icon(request ? 'stop' : 'send'));
@@ -323,7 +331,7 @@ async function changeMarks(action, index) {
     await articleAction(target,action,{index});
     if (action !== 'jump') {
       await updateSource();
-      $('#messages').scrollTop = 0;
+      if (!action.endsWith('-notes')) $('#messages').scrollTop = 0;
     }
   } catch (e) {
     if (sameSource(target)) error(e.message);
@@ -364,6 +372,8 @@ $('#highlighter').onclick = ()=>{
 };
 $('#refresh-highlights').onclick = () => highlight();
 $('#clear-highlights').onclick = () => changeMarks('clear');
+$('#toggle-notes').onclick = () => changeMarks(source?.notesShown ? 'hide-notes' : 'show-notes');
+$('#clear-notes').onclick = () => changeMarks('clear-notes');
 all('[data-export]').forEach(button=>button.onclick = async ()=>{
   $('#formats').hidePopover();
   if (!source || request || exporting) return;
@@ -372,8 +382,8 @@ all('[data-export]').forEach(button=>button.onclick = async ()=>{
   error();
   render();
   try {
-    const {article,highlights,model} = await articleAction(target,'snapshot');
-    saveArticle(button.dataset.export,{article,highlights:highlights || [],history,model});
+    const {article,highlights,notes,model} = await articleAction(target,'snapshot');
+    saveArticle(button.dataset.export,{article,highlights:highlights || [],notes,history,model});
   } catch (e) {
     if (sameSource(target)) error(e.message);
   } finally {
@@ -422,8 +432,8 @@ $('#composer').onsubmit = e=>{
     render();
   } else if (input.value.trim()) ask(input.value.trim());
 };
-$('#analyze').onclick = () => ask('Analyze this page.');
-async function ask(prompt) {
+$('#analyze').onclick = () => ask('Analyze this page.',preset.enabled);
+async function ask(prompt, analysis = false) {
   if (!source || request || exporting) return;
   const selected = readyModel('ask');
   if (!selected) return;
@@ -441,6 +451,10 @@ async function ask(prompt) {
   if (typed) input.value = '';
   render();
   try {
+    // This snapshot stays local. The model receives the ordinary page capture
+    // once, and the tab checks this exact Reader text before attaching notes.
+    const snapshot = analysis ? await articleAction(target,'snapshot').catch(()=>null) : null;
+    if (id !== request) return;
     const page = await toTab(target.tab,{type:'capture'});
     const tab = await activeTab();
     if (id !== request) return;
@@ -450,13 +464,26 @@ async function ask(prompt) {
     if (page.pending || !page.text?.trim()) throw new Error('No readable text yet. Try again after the page loads.');
     answer.textContent = 'Waiting for ' + label + '…';
     const prior = history.filter(turn => turn.provider === provider && turn.model === model);
-    const result = await chrome.runtime.sendMessage({type:'ask', id, page, prompt, history:prior, preset:selection, provider});
+    const result = await chrome.runtime.sendMessage({type:'ask', id, page, prompt, history:prior, preset:selection, provider, analysis:!!snapshot});
     if (id !== request) return;
     if (!result || result.error) throw new Error(result?.error || 'The native host disconnected.');
+    const reply = result.result;
+    const text = typeof reply === 'string' ? reply : reply?.answer;
+    if (!text) throw new Error('No answer was returned. Please try again.');
+    if (snapshot) {
+      try {
+        await articleAction(target,'annotate',{items:reply?.notes || [],text:snapshot.article.text});
+        await updateSource();
+      } catch (e) {
+        // Keep the summary if page content changed while the model was working.
+        if (id === request && sameSource(target)) error(e.message);
+      }
+      if (id !== request || !sameSource(target)) return;
+    }
     answer.className = 'answer';
     answer.dataset.model = label;
-    answer.textContent = result.result;
-    history.push({role:'user',content:prompt,preset:selection,provider,model},{role:'assistant',content:result.result,provider,model});
+    answer.textContent = text;
+    history.push({role:'user',content:prompt,preset:selection,provider,model},{role:'assistant',content:text,provider,model});
     answer.scrollIntoView({block:'start'});
   } catch (e) {
     if (id !== request) return;

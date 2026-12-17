@@ -21,6 +21,8 @@
   if (!document.body) return;
   const reader = globalThis.NHIReader;
   const annotations = globalThis.NHIAnnotations;
+  const margins = globalThis.NHIMargins;
+  let notes;
   const detector = globalThis.NHIDetection;
   const newId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
   let settings = {fontId:'sans'}, article, override, page = location.href, docId = newId();
@@ -36,7 +38,8 @@
   const state = () => ({active:reader.active(), available:Boolean(article), url:page, docId, pending:waiting,
     reason:reason ?? (rule?.mode === 'original' ? 'original' : automatic() ? 'ineligible' : 'disabled'), probability});
   const panelState = () => ({
-    ...state(), intent, highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active()
+    ...state(), intent, highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active(),
+    noteCount:notes?.items.length ?? 0, notesShown:!!notes?.visible && reader.active()
   });
   const notify = () => {
     if (chrome.runtime.id) chrome.runtime.sendMessage({type:'reader-state', ...state()}).catch(()=>{});
@@ -85,25 +88,30 @@
     if (shouldRead && article) {
       if (!reader.active()) {
         mount();
-        if (marks && annotations.snapshot(article).text !== marks.text) marks = null;
+        const text = (marks || notes) && annotations.snapshot(article).text;
+        if (marks && text !== marks.text) marks = null;
+        if (notes && text !== notes.text) notes = null;
         if (marks?.visible) marks.items = annotations.paint(marks.items);
       }
       else reader.update(settings);
+      if (notes?.visible) margins.show(notes.items);
+      else margins?.clear();
       syncButton();
     } else {
       if (reader.active()) {
+        margins?.clear();
         annotations.clear();
         reader.unmount();
       }
     }
     notify();
   }
-  function toggle(enabled, cause = 'manual') {
+  function toggle(enabled, cause = 'manual', prepared) {
     generation++;
     evaluated = true;
     reason = cause;
     probability = undefined;
-    if (enabled && !reader.active() && ready()) article = extract() || plainArticle();
+    if (enabled && !reader.active() && ready()) article = prepared || extract() || plainArticle();
     if (!enabled) busy();
     override = enabled;
     draw();
@@ -140,6 +148,13 @@
       if (!marks?.visible || !annotations.jump(message.index)) throw new Error('That passage is no longer visible.');
       return panelState();
     }
+    if (action === 'clear-notes' || action === 'hide-notes') {
+      if (action === 'clear-notes') notes = null;
+      else if (notes) notes.visible = false;
+      margins.clear();
+      notify();
+      return panelState();
+    }
     if (action === 'hide' || action === 'clear') {
       annotations.clear();
       if (action === 'clear') marks = null;
@@ -151,6 +166,11 @@
     const current = reader.active() ? article : (extract() || plainArticle());
     const snapshot = annotations.snapshot(current);
     if (!snapshot?.text?.trim()) throw new Error('There is no article text to process.');
+    if (notes && notes.text !== snapshot.text) {
+      margins.clear();
+      notes = null;
+      notify();
+    }
     if (marks && marks.text !== snapshot.text) {
       annotations.clear();
       marks = null;
@@ -158,7 +178,22 @@
     }
     if (action === 'snapshot') {
       if (message.requestId) busy(message.requestId);
-      return {...panelState(), article:{...snapshot, url:page}, model:marks?.model};
+      return {...panelState(), article:{...snapshot, url:page}, model:marks?.model, notes:notes?.items};
+    }
+    if (action === 'annotate') {
+      if (message.text !== snapshot.text) throw new Error('The article changed. Analyze the current page for margin notes.');
+      const items = margins.match(message.items,snapshot.text);
+      notes = items.length ? {items,text:snapshot.text,visible:true} : null;
+      // An analysis started in Original must never switch views on its own.
+      if (reader.active()) draw();
+      return panelState();
+    }
+    if (action === 'show-notes') {
+      if (!notes) throw new Error('The article changed. Analyze the current page for margin notes.');
+      notes.visible = true;
+      if (!reader.active()) toggle(true,'manual',current);
+      else draw();
+      return panelState();
     }
     if (action === 'apply' || action === 'show') {
       if (action === 'apply' && message.requestId !== pendingRequest) {
@@ -214,6 +249,8 @@
     page = location.href;
     docId = newId();
     generation++;
+    margins?.clear();
+    notes = null;
     annotations.clear();
     marks = null;
     busy();

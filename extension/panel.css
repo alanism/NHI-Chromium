@@ -225,3 +225,9 @@ select { display:block; color:var(--ink); font:500 14px "NHI-sans",sans-serif; w
   #tools, #hint:not(:empty) + #tools { margin-top:4px }
   #source { padding-block:6px }
 }
+
+#note-hint { text-align:center; margin-top:8px; font-size:12px; line-height:1.4 }
+#margin-tools { margin-top:8px; justify-content:space-between }
+#margin-tools button { display:flex; align-items:center; gap:7px; font-size:13px; min-height:28px }
+#margin-tools #toggle-notes { color:var(--blue) }
+#margin-tools #clear-notes { width:28px; justify-content:center }

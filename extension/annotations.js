@@ -26,7 +26,7 @@
         if (cursor < node.length && !gap) gap = ' ';
         return;
       }
-      if (node.localName === 'header') return;
+      if (node.localName === 'header' || node.hasAttribute?.('data-nhi-note')) return;
       const block = blocks.has(node.localName);
       const before = text.length;
       if (block) gap = '\n';
@@ -165,5 +165,22 @@
     return true;
   }
 
-  globalThis.NHIAnnotations = { snapshot, paint, clear, jump };
+  // Resolve the same offsets after Highlighter has split or merged text nodes.
+  // A Range can cross links or emphasis without changing the article markup.
+  function noteRanges(items) {
+    const runs = [];
+    const text = indexText(story(), runs);
+    return items.map(({start,end,quote}) => {
+      if (text.slice(start,end) !== quote) return null;
+      const first = runs.find(run => run.end > start);
+      const last = runs.find(run => run.end >= end);
+      if (!first || !last) return null;
+      const range = document.createRange();
+      range.setStart(first.node, first.offset + start - first.start);
+      range.setEnd(last.node, last.offset + end - last.start);
+      return range;
+    });
+  }
+
+  globalThis.NHIAnnotations = { snapshot, paint, clear, jump, noteRanges };
 })();

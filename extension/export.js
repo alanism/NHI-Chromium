@@ -41,6 +41,27 @@ function conversations(history) {
   return pairs;
 }
 
+const marginLabels = {
+  insight:'Insight', political:'Possible political framing', social:'Possible social framing',
+  cultural:'Possible cultural framing', economic:'Possible economic framing', framing:'Possible framing',
+};
+
+// Keep model commentary separate from the article and numbered highlights.
+function marginNotes(items) {
+  const margins = [];
+  if (!Array.isArray(items)) return margins;
+  for (const item of items) {
+    const kind = string(item?.kind);
+    const note = line(item?.note);
+    const quote = string(item?.quote).trim();
+    if (!Object.hasOwn(marginLabels, kind) || !quote || !note || Array.from(note).length > 140) continue;
+    margins.push({label:marginLabels[kind], note, quote});
+  }
+  return margins;
+}
+
+const marginIntro = 'These AI notes offer one interpretation of each quoted passage.';
+
 const hex = (color, fallback) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(string(color)) ? color : fallback;
 const splitsPair = (text, i) => /[\uD800-\uDBFF]/.test(text[i - 1]) && /[\uDC00-\uDFFF]/.test(text[i]);
 
@@ -171,7 +192,9 @@ h4 { margin-top:1rem }
 }
 `;
 
-function html({ title, meta, url, blocks, notes, pairs, model, political }) {
+function html({ title, meta, url, blocks, notes, margins, pairs, model, political }) {
+  const commentary = margins.map(n => `<li><h3>${n.label} · <span dir="auto">${escape(n.note)}</span></h3>
+<blockquote dir="auto">${escape(n.quote)}</blockquote></li>`).join('\n');
   const highlights = notes.map(n => `<li id="note-${n.id}">
 <h3>${n.id} · <mark style="${n.style}">${escape(n.label)}</mark></h3>
 <blockquote>${escape(n.quote)}</blockquote>
@@ -195,7 +218,9 @@ ${pair.setting ? `<p class="meta">${escape(pair.setting)}</p>` : ''}
 ${meta ? `<p class="meta">${escape(meta)}</p>` : ''}
 ${url ? `<p class="meta">${escape(url)}</p>` : ''}</header>
 <article>${htmlArticle(blocks, notes)}</article>
-${highlights ? `<section><h2>Highlights</h2>
+${commentary ? `<section><h2>Margin notes</h2>
+<p class="meta">${marginIntro}</p>
+<ol>${commentary}</ol></section>\n` : ''}${highlights ? `<section><h2>Highlights</h2>
 ${political ? `<p class="meta">${framing}</p>` : ''}
 <ol>${highlights}</ol></section>` : ''}
 ${qa ? `<section><h2>Questions and answers</h2>${qa}</section>` : ''}
@@ -203,12 +228,16 @@ ${model ? `<footer>${notes.length ? 'Highlighter' : 'AI'} model · ${escape(mode
 </main></body></html>\n`;
 }
 
-function md({ title, meta, url, blocks, notes, pairs, model, political }) {
+function md({ title, meta, url, blocks, notes, margins, pairs, model, political }) {
   const parts = ['# ' + markdown(title)];
   if (meta) parts.push(markdown(meta));
   if (url) parts.push('`' + url.replaceAll('`', '%60') + '`');
   for (const {line, level} of blocks) {
     if (line) parts.push((level ? '#'.repeat(level) + ' ' : '') + markdown(line));
+  }
+  if (margins.length) parts.push('## Margin notes', marginIntro);
+  for (const n of margins) {
+    parts.push(`**${n.label}** · ${markdown(n.note)}`, markdown(n.quote).replace(/^/gm, '> '));
   }
   if (notes.length) parts.push('## Highlights');
   if (political) parts.push(framing);
@@ -239,7 +268,7 @@ export function formatExport(format, data) {
   const doc = {
     title, blocks:articleBlocks(article), url:sourceURL(article.url),
     meta:[article.byline, article.siteName, article.publishedTime].map(line).filter(Boolean).join(' · '),
-    notes, pairs, political:notes.some(n => n.political),
+    notes, margins:marginNotes(data.notes), pairs, political:notes.some(n => n.political),
     model:notes.length || pairs.length ? line(data.model) : '',
   };
   return {

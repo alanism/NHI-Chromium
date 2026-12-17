@@ -29,7 +29,17 @@ for (const [src, dest] of [
   ['dompurify/dist/purify.min.js', 'purify.min.js'],
   ['dompurify/LICENSE', 'DOMPurify.LICENSE'],
   ['@ibm/plex-sans/LICENSE.txt', 'IBM-Plex.LICENSE.txt'],
+  ['@fontsource/caveat/LICENSE', 'Caveat.LICENSE.txt'],
 ]) cpSync('node_modules/' + src, join(out, 'vendor', dest));
+
+// Margin notes have their own on-demand face, independent of the reader font menu.
+const hand = 'node_modules/@fontsource/caveat';
+const ranges = JSON.parse(readFileSync(join(hand, 'unicode.json'), 'utf8'));
+const handwriting = ['cyrillic-ext', 'cyrillic', 'latin-ext', 'latin'].map(subset => {
+  const file = 'caveat-' + subset + '-500-normal.woff2';
+  cpSync(join(hand, 'files', file), join(out, 'fonts', file));
+  return {file, weight:500, style:'normal', unicodeRange:ranges[subset]};
+});
 
 const catalogue = [];
 for (const kind of ['Sans', 'Serif', 'Mono']) {
@@ -73,10 +83,12 @@ for (const {path, name, id, ext} of [...locals.values()].sort((a,b)=>a.name.loca
   cpSync(path, join(out, 'fonts', file));
   catalogue.push({id, name, local:true, faces:[{file, weight:400, style:'normal'}]});
 }
-writeFileSync(join(out, 'catalogue.js'), 'export const fonts = ' + JSON.stringify(catalogue,null,2) + ';\n');
+writeFileSync(join(out, 'catalogue.js'),
+  'export const fonts = ' + JSON.stringify(catalogue,null,2) + ';\n' +
+  'export const handwriting = ' + JSON.stringify(handwriting,null,2) + ';\n');
 let styles = '';
 for (const {id,faces} of catalogue) for (const {file,weight,style} of faces) {
   styles += `@font-face{font-family:"NHI-${id}";src:url("fonts/${file}");font-style:${style};font-weight:${weight};font-display:swap}\n`;
 }
 writeFileSync(join(out, 'type.css'),styles);
-console.log('Built NHI Reader in ' + out + ' with IBM Plex Sans, Serif, Mono and ' + locals.size + ' local faces.');
+console.log('Built NHI Reader in ' + out + ' with IBM Plex Sans, Serif, Mono, Caveat and ' + locals.size + ' local faces.');

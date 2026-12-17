@@ -45,14 +45,21 @@ test('extension keeps the app identity, supports local fonts and leaves the stan
     assert.ok(existsSync(join(app, file)));
     assert.ok(!existsSync(join(extension, file)));
   }
-  assert.equal(files(app).length, 16);
+  assert.equal(files(app).length, 20);
   assert.deepEqual(files(app), files(extension));
   build('--extension', '--plex-only');
-  assert.equal(files(app).length, 16);
+  assert.equal(files(app).length, 20);
   build('--plex-only');
   for (const out of [app, extension]) {
-    assert.equal(files(out).length, 15);
-    assert.ok(files(out).every(file => file.startsWith('IBMPlex')));
+    assert.equal(files(out).filter(file => file.startsWith('IBMPlex')).length, 15);
+    assert.deepEqual(files(out).filter(file => !file.startsWith('IBMPlex')), [
+      'caveat-cyrillic-500-normal.woff2',
+      'caveat-cyrillic-ext-500-normal.woff2',
+      'caveat-latin-500-normal.woff2',
+      'caveat-latin-ext-500-normal.woff2',
+    ]);
+    assert.match(read(out,'vendor/Caveat.LICENSE.txt'), /SIL Open Font License/);
+    assert.doesNotMatch(read(out,'type.css'), /caveat/);
     assert.doesNotMatch(read(out,'catalogue.js') + read(out,'type.css'), /local-/);
   }
 });
@@ -75,6 +82,19 @@ test('existing Chromium keeps its new tab and the panel explains a missing nativ
     await page.goto('chrome://newtab/');
     assert.equal(await page.evaluate(() => location.protocol), 'chrome:');
     await page.goto(new URL('panel.html',worker.url()).href);
+    // Exercise the same lazy loader and service worker used by the isolated Reader.
+    await page.addScriptTag({url:new URL('fonts.js',worker.url()).href});
+    const notes = await page.evaluate(async () => {
+      const {fonts} = await import('./catalogue.js');
+      const initial = [...document.fonts].some(f => f.family === 'NHI-handwriting');
+      await NHIFonts.load('handwriting');
+      const subsets = await Promise.all(['Q','Č','Д','Җ'].map(async c => {
+        const loaded = await document.fonts.load('500 20px NHI-handwriting', c);
+        return loaded.some(face => face.family === 'NHI-handwriting' && face.weight === '500' && face.status === 'loaded');
+      }));
+      return {initial, selectable:fonts.some(f => f.id === 'handwriting'), subsets};
+    });
+    assert.deepEqual(notes, {initial:false, selectable:false, subsets:[true,true,true,true]});
     await page.locator('[data-view="settings"]').click();
     await page.waitForFunction(() => document.getElementById('notice').textContent.includes('node scripts/install-extension.mjs'));
   } finally {

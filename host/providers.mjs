@@ -42,17 +42,19 @@ export function validKey(provider, key) {
 }
 
 // Claude's Messages API supports the schema shape but not these length
-// constraints. Describe them in the schema and enforce them in readHighlights.
+// constraints. Describe them in the schema and enforce them when reading it.
 function claudeFormat({schema}) {
   const copy = structuredClone(schema);
-  const list = copy.properties.highlights;
-  list.description = `Up to ${list.maxItems} highlights.`;
-  delete list.maxItems;
-  for (const name of ['text', 'reason']) {
-    const field = list.items.properties[name];
-    field.description = `Between ${field.minLength} and ${field.maxLength} characters.`;
-    delete field.minLength;
-    delete field.maxLength;
+  for (const [name, list] of Object.entries(copy.properties)) {
+    if (list.type !== 'array') continue;
+    list.description = `Up to ${list.maxItems} ${name}.`;
+    delete list.maxItems;
+    for (const field of Object.values(list.items.properties)) {
+      if (field.maxLength === undefined) continue;
+      field.description = `Between ${field.minLength} and ${field.maxLength} characters.`;
+      delete field.minLength;
+      delete field.maxLength;
+    }
   }
   return {type:'json_schema', schema:copy};
 }
@@ -74,7 +76,7 @@ export function requestBody({service, model, effort}, instructions, input, forma
   if (effort) body.reasoning = {effort};
   if (format) {
     // DeepSeek documents only type, name and schema for structured output.
-    // The same local highlight validator runs for all providers.
+    // All providers share the same local validation for each task.
     const {type, name, schema} = format;
     body.text = {format:service === deepseek ? {type, name, schema} : format};
   }
