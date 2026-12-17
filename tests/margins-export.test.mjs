@@ -23,20 +23,21 @@ test('margin notes pair commentary with excerpts without changing article highli
     assert.ok(start > 0 && end > start);
     assert.equal(annotated.slice(0,start) + annotated.slice(end),original);
     const section = annotated.slice(start,end);
-    assert.match(section,/one interpretation/);
+    assert.match(section, format === 'html' ? /<h2>Margin notes<\/h2>\s*<ol>/ : /^## Margin notes\n\n\*\*Insight\*\*/);
     assert.match(section,/Insight[\s\S]*A single crossing point[\s\S]*A bridge spans the river\./);
-    assert.match(section,/Possible social framing[\s\S]*Whose needs come first\?[\s\S]*The town calls it a lifeline\./);
+    assert.match(section,/Social framing[\s\S]*Whose needs come first\?[\s\S]*The town calls it a lifeline\./);
     if (format === 'md') assert.match(section,/^> The town calls it a lifeline\.$/m);
     else assert.match(section,/<blockquote dir="auto">The town calls it a lifeline\.<\/blockquote>/);
   }
 });
 
-test('all framing labels are tentative and empty or invalid notes add no markup', () => {
+test('framing labels match Reader and empty or invalid notes add no markup', () => {
   const kinds = ['political','social','cultural','economic','framing'];
   for (const format of ['md','html']) {
     const content = exported(format,{notes:kinds.map(kind=>({...notes[0],kind}))});
     for (const kind of kinds) {
-      assert.ok(content.includes(kind === 'framing' ? 'Possible framing' : 'Possible ' + kind + ' framing'));
+      const label = kind === 'framing' ? 'Framing' : kind[0].toUpperCase() + kind.slice(1) + ' framing';
+      assert.ok(content.includes(format === 'html' ? '<h3>' + label + ' · ' : '**' + label + '** · '));
     }
     for (const empty of [null,[],{},[null,{...notes[0],kind:'constructor'},{...notes[0],quote:' '},
       {...notes[0],note:''},{...notes[0],note:'x'.repeat(141)}]]) {

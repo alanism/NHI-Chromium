@@ -35,6 +35,10 @@
       <button type="button" id="export" popovertarget="formats" disabled>
         <i data-icon="download"></i>Export<i data-icon="down"></i>
       </button>
+      <button type="button" id="translate" hidden disabled>
+        <i data-icon="translate"></i><span>Translate to English</span>
+        <small id="translation-status" role="status"></small>
+      </button>
       <div id="formats" popover>
         <h2>Save article</h2>
         <p id="export-info"></p>
@@ -51,7 +55,16 @@
     <section id="coverage" aria-label="Other reporting" hidden>
       <div id="access-notice">
         <strong id="access-label"></strong>
-        <p id="access-detail"></p>
+        <button id="full-read" class="primary" type="button" hidden>Read full article</button>
+        <p id="full-explain" hidden>Uses text already in this page, then the Internet Archive. The publisher is not contacted.</p>
+        <details id="full-options" hidden>
+          <summary>Other sources</summary>
+          <button id="full-translate" type="button">Google Translate copy</button>
+          <small>Google fetches the article. Google sees its address and your IP; the publisher sees Google’s request.</small>
+          <button id="full-direct" type="button">Direct copy · shows your IP</button>
+          <small>One request without cookies or referrer. The publisher sees your IP address and request time.</small>
+        </details>
+        <p id="full-status" role="status"></p>
       </div>
       <details id="coverage-details">
         <summary>Find other reporting</summary>
@@ -66,7 +79,7 @@
         <p id="coverage-status" role="status"></p>
         <div id="coverage-results" hidden>
           <button id="coverage-brief" type="button"></button>
-          <p id="coverage-terms">Sends the topic and public results below to your model. AI charges may apply.</p>
+          <p id="coverage-terms">Sends the topic and results to your model at your API rate.</p>
           <div id="coverage-points"></div>
           <h2>Other sources</h2>
           <ol id="coverage-list"></ol>
@@ -152,22 +165,25 @@
   <section>
     <h2>Ad privacy</h2>
     <label class="row" for="extra-privacy">Block extra ads and trackers <input id="extra-privacy" type="checkbox" disabled aria-describedby="privacy-detail privacy-status"></label>
-    <p id="privacy-detail">Blocks known third-party trackers and strips cookies from selected tag services in both views. If a page breaks, turn this off and reload. Basic ad blocking stays on.</p>
+    <p id="privacy-detail">Blocks listed third-party trackers, tag scripts and advertising ID services across all sites. Basic ad blocking stays on in both views.</p>
     <p id="privacy-status" role="status"></p>
+    <label class="row" for="gpc">Send a do-not-sell-or-share request <input id="gpc" type="checkbox" disabled aria-describedby="gpc-detail gpc-status"></label>
+    <p id="gpc-detail">Send the Global Privacy Control header to sites, including while signed in.</p>
+    <p id="gpc-status" role="status"></p>
   </section>
   <section>
     <h2>Automatic Reader</h2>
     <label class="row" for="auto">Detect articles on unlisted sites <input id="auto" type="checkbox"></label>
     <p>The Sites tab starts with 100 publisher domains. Reader opens articles it can identify on your device. Homepages, sections and sites marked Original keep their layout.</p>
     <label class="row" for="decisions">Use OpenAI Decisions <input id="decisions" type="checkbox"></label>
-    <p>With an OpenAI key, Decisions checks uncertain pages and potential articles on unlisted sites. These pages need an article score of at least 90% to open in Reader. Only counts and yes/no signals are sent. Page text, titles and URLs stay local for this check. API charges may apply.</p>
+    <p>With an OpenAI key, Decisions checks uncertain pages and potential articles on unlisted sites. These pages need an article score of at least 90% to open in Reader. Only counts and yes/no signals are sent. Page text, titles and URLs stay local for this check. Your API plan sets the rate.</p>
     <p>Turn this off for local detection only. You can always switch the current page with the toolbar icon or Alt + Shift + R.</p>
   </section>
   <section>
     <h2>Page access</h2>
     <p>Ask AI sends the loaded page text and recent chat to its model for questions and presets. Each model gets its own conversation history. Highlighter sends only the article text to its model. Both include the title and URL without query or fragment. The reader skips form fields, hidden text and other tabs.</p>
-    <p>On a detected preview, only the visible excerpt is used as page text. Find other reporting sends your search terms to Bing News when you click Search. Summarize sends the topic, headlines, outlets, dates and public excerpts to the selected Ask AI model.</p>
-    <p>Political highlights flag possible framing in specific wording. Select a passage to review it in context.</p>
+    <p>Translate to English sends the Reader title, byline and article text to your Ask AI model at your API rate. Long articles use several requests. Switching languages uses the copy in this Reader session. Ask AI, Highlighter and exports use the English article while it is displayed.</p>
+    <p>On a detected preview, only the visible excerpt is used as page text. <strong>Read full article</strong> first reads prose already delivered to the page, then asks the Internet Archive for a snapshot; the Internet Archive sees the article address and your IP address. <strong>Other sources</strong> offers two separate actions: a <strong>Google Translate copy</strong> (Google fetches the article and sees its address and your IP address; the publisher sees Google's request) and a <strong>Direct copy</strong> (one request without cookies, referrer, script or images; the publisher sees your IP address and request time). No sign-in or form is submitted. Find other reporting sends your search terms to Bing News when you click Search. Summarize sends the topic, headlines, outlets, dates and public excerpts to the selected Ask AI model.</p>
     <p>Export saves the article, highlights and completed answers locally.</p>
     <p>Chat stays in this panel until you close it or leave the page.</p>
   </section>

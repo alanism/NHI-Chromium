@@ -71,7 +71,7 @@ test('notes flank the source and hover or keyboard focus traces the exact cited 
   });
   assert.deepEqual(point.kinds,['insight','economic']);
   assert.ok(point.left && point.right);
-  assert.match(point.hint,/Possible economic framing.*wasteful expense/);
+  assert.match(point.hint,/Economic framing.*wasteful expense/);
   await page.mouse.move(point.x,point.y);
   const traced = i => page.evaluate(i=>{
     const {paper,items} = fixture;

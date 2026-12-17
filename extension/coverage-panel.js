@@ -33,11 +33,12 @@ export function setupCoverage({$,el,render,readyModel,stillCurrent}) {
       topic.value = suggestedTopic(access ? access.topic : source.title || '');
       $('#coverage-details').open = !!access;
     }
-    $('#access-label').textContent = !access ? 'Media page' :
+    const fullLabels = {page:'Full article', archive:'Full article · Archived copy',
+      translate:'Full article · Google Translate copy',
+      anonymous:'Full article · Direct copy (publisher saw your IP)'};
+    $('#access-label').textContent = !access ? 'Media page · No transcript' :
+      access.full ? fullLabels[access.full] + ' · ' + access.words + ' words' :
       access.words ? 'Public preview · ' + access.words + ' words' : 'No readable preview';
-    $('#access-detail').textContent = !access ? 'Only the page description is available. There is no transcript.' :
-      access.words ? 'Analysis covers this excerpt only. Sign in on the original page for full access.' :
-        'Complete any access check on the page, or search by topic below.';
     topic.disabled = !!search || !!summary;
     $('#coverage-search').disabled = locked || !!summary;
     $('#coverage-search').textContent = search ? 'Stop' : 'Search';
@@ -146,7 +147,7 @@ export function setupCoverage({$,el,render,readyModel,stillCurrent}) {
       if (!await stillCurrent(page) || id !== summary) return;
       if (reply?.error) throw new Error(reply.error);
       const supported = reply?.result?.points;
-      if (!supported?.length) throw new Error('These excerpts do not support a reliable summary. Try another topic.');
+      if (!supported?.length) throw new Error('No summary found. Try another topic.');
       data = {...data,points:supported,label:model.label};
       status.textContent = '';
       showResults();

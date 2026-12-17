@@ -1,6 +1,5 @@
 import { PERSONAS } from './presets.js';
 
-const framing = 'Political labels describe possible interpretations of a passage. The author’s own views may differ.';
 const string = value => typeof value === 'string' ? value : '';
 const line = value => string(value).replace(/\s+/g, ' ').trim();
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -101,8 +100,8 @@ function conversations(history) {
 }
 
 const marginLabels = {
-  insight:'Insight', political:'Possible political framing', social:'Possible social framing',
-  cultural:'Possible cultural framing', economic:'Possible economic framing', framing:'Possible framing',
+  insight:'Insight', political:'Political framing', social:'Social framing',
+  cultural:'Cultural framing', economic:'Economic framing', framing:'Framing',
 };
 
 // Keep model commentary separate from the article and numbered highlights.
@@ -118,8 +117,6 @@ function marginNotes(items) {
   }
   return margins;
 }
-
-const marginIntro = 'These AI notes offer one interpretation of each quoted passage.';
 
 const hex = (color, fallback) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(string(color)) ? color : fallback;
 const splitsPair = (text, i) => /[\uD800-\uDBFF]/.test(text[i - 1]) && /[\uDC00-\uDFFF]/.test(text[i]);
@@ -141,7 +138,6 @@ function annotations(text, highlights) {
     notes.push({
       start, end, matched, quote:matched ? passage : quote, reason:string(mark.reason),
       label:line(paint?.label) || 'Highlight',
-      political:/^(left|right)_(social|economic)$/.test(kind),
       style:`background-color:${hex(paint?.color, '#eee')};color:${hex(paint?.ink, '#222')}`,
     });
   }
@@ -251,7 +247,7 @@ h4 { margin-top:1rem }
 }
 `;
 
-function html({ title, meta, url, blocks, notes, margins, pairs, model, political, report }) {
+function html({ title, meta, url, blocks, notes, margins, pairs, model, report }) {
   const commentary = margins.map(n => `<li><h3>${n.label} · <span dir="auto">${escape(n.note)}</span></h3>
 <blockquote dir="auto">${escape(n.quote)}</blockquote></li>`).join('\n');
   const highlights = notes.map(n => `<li id="note-${n.id}">
@@ -278,28 +274,25 @@ ${meta ? `<p class="meta">${escape(meta)}</p>` : ''}
 ${url ? `<p class="meta">${escape(url)}</p>` : ''}</header>
 ${report && !blocks.some(b => b.line) ? '' : `<article>${htmlArticle(blocks, notes)}</article>`}
 ${commentary ? `<section><h2>Margin notes</h2>
-<p class="meta">${marginIntro}</p>
 <ol>${commentary}</ol></section>\n` : ''}${highlights ? `<section><h2>Highlights</h2>
-${political ? `<p class="meta">${framing}</p>` : ''}
 <ol>${highlights}</ol></section>` : ''}
 ${qa ? `<section><h2>Questions and answers</h2>${qa}</section>` : ''}
 ${report ? htmlReport(report) : ''}${model ? `<footer>${notes.length ? 'Highlighter' : 'AI'} model · ${escape(model)}</footer>` : ''}
 </main></body></html>\n`;
 }
 
-function md({ title, meta, url, blocks, notes, margins, pairs, model, political, report }) {
+function md({ title, meta, url, blocks, notes, margins, pairs, model, report }) {
   const parts = ['# ' + markdown(title)];
   if (meta) parts.push(markdown(meta));
   if (url) parts.push('`' + url.replaceAll('`', '%60') + '`');
   for (const {line, level} of blocks) {
     if (line) parts.push((level ? '#'.repeat(level) + ' ' : '') + markdown(line));
   }
-  if (margins.length) parts.push('## Margin notes', marginIntro);
+  if (margins.length) parts.push('## Margin notes');
   for (const n of margins) {
     parts.push(`**${n.label}** · ${markdown(n.note)}`, markdown(n.quote).replace(/^/gm, '> '));
   }
   if (notes.length) parts.push('## Highlights');
-  if (political) parts.push(framing);
   for (const n of notes) {
     parts.push(`### ${n.id} · ${markdown(n.label)}`, markdown(n.quote).replace(/^/gm, '> '));
     if (n.reason) parts.push(markdown(n.reason));
@@ -327,10 +320,13 @@ export function formatExport(format, data) {
   const pairs = conversations(history);
   const doc = {
     title, blocks:articleBlocks(article), url:sourceURL(article.url),
-    meta:[article.preview && 'Public preview', article.byline, article.siteName, article.publishedTime]
+    meta:[article.preview && 'Public preview', article.translated && 'English · AI translation',
+      article.full === 'archive' && 'Archived copy', article.full === 'translate' && 'Google Translate copy',
+      article.full === 'anonymous' && 'Direct copy (publisher saw your IP)',
+      article.byline, article.siteName, article.publishedTime]
       .map(line).filter(Boolean).join(' · '),
     report:otherReporting(data.report),
-    notes, margins:marginNotes(data.notes), pairs, political:notes.some(n => n.political),
+    notes, margins:marginNotes(data.notes), pairs,
     model:notes.length || pairs.length ? line(data.model) : '',
   };
   return {

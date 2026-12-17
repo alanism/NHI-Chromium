@@ -4,6 +4,7 @@ import { setupCoverage } from './coverage-panel.js';
 import { setupPrivacy } from './privacy.js';
 import { fonts } from './catalogue.js';
 import { displayPassages, saveArticle } from './article-tools.js';
+import { translationBatches } from './translation-batches.js';
 import { PERSONAS, EXPLANATION_DEPTH_INSTRUCTIONS, ANALYSIS_FOCUS_INSTRUCTIONS, defaults } from './presets.js';
 const $ = selector => document.querySelector(selector);
 const all = selector => document.querySelectorAll(selector);
@@ -15,6 +16,7 @@ const el = (tag, text = '', className = '') => {
 };
 
 const paths = {
+  translate:'M2 5h12M8 2v3M5 8c1 4 4 6 7 8M12 5c-1 6-5 10-9 12M12 21l5-12 5 12M14 17h6',
   pen:'M4 20l1-5L17 3l4 4L9 19l-5 1zm10-14 4 4M12 21h9',
   marker:'M15 3l6 6-9 9-6-6zM7 13l-4 5h6l2-2', download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   down:'M5 9l7 7 7-7', refresh:'M20 4v6h-6M20 10a8 8 0 1 0-1 7',
@@ -52,7 +54,8 @@ let style = {...system,...saved.readerSettings};
 let preset = {...defaults, enabled:true,...saved.preset};
 const tabWindow = (await chrome.windows.getCurrent()).id;
 let source, generation = 0, request, history = [];
-let highlighting = false, exporting = false;
+let highlighting = false, exporting = false, readingFull = null;
+let translation;
 const input = $('textarea');
 setupPrivacy();
 const updateSites = setupSites($('#sites'), () => source?.url ? new URL(source.url).hostname : '');
@@ -199,7 +202,9 @@ function viewReason(page) {
       return 'OpenAI · ' + percent.format(score) + ' article score' + (score < 0.90 ? ', below 90%' : '');
     }
     case 'local': return page.active ? 'On-device check · Article detected' : 'On-device check · No clear article';
-    case 'manual': return page.active ? page.access ? 'Reading the public preview' : 'You chose AI Reader' : 'You chose Original';
+    case 'manual': return page.active ?
+      (page.access ? (page.access.full ? 'Reading the full article' : 'Reading the public preview') : 'You chose AI Reader') :
+      'You chose Original';
     case 'original': return 'Site rule · Keep Original';
     case 'home': return 'Homepage · Keep Original';
     case 'section': return 'Section or feed · Keep Original';
@@ -215,29 +220,52 @@ function viewReason(page) {
 }
 function render() {
   const live = !!source?.docId;
+  const gated = !!source?.access && !source.access.full;
   const unavailable = !!source?.access && !source.access.words;
-  const locked = !!request || exporting;
+  const locked = !!request || exporting || readingFull;
   coverage.sync(source,locked,models.current('ask'));
   const busy = locked || coverage.busy;
   $('#ask').toggleAttribute('data-no-preview',unavailable);
   $('#tools').toggleAttribute('data-report',!!coverage.data);
-  $('#formats h2').textContent = unavailable ? 'Save other reporting' : source?.access ? 'Save preview' : 'Save article';
-  input.placeholder = source?.access ? 'Ask about this preview…' : 'Ask about this page…';
-  $('#reader').textContent = source?.access ? 'Read preview' : 'AI Reader';
-  $('#analyze span').textContent = source?.access ? 'Analyze preview' : 'Analyze page';
+  $('#formats h2').textContent = unavailable ? 'Save other reporting' : gated ? 'Save preview' : 'Save article';
+  input.placeholder = gated ? 'Ask about this preview…' : 'Ask about this page…';
+  $('#reader').textContent = gated ? 'Read preview' : 'AI Reader';
+  $('#analyze span').textContent = gated ? 'Analyze preview' : 'Analyze page';
+  $('#full-read').hidden = $('#full-explain').hidden = $('#full-options').hidden = !gated;
+  $('#full-read').disabled = $('#full-translate').disabled = $('#full-direct').disabled = busy || !live;
+  $('#full-read').textContent = readingFull === 'safe' ? 'Finding the article…' : 'Read full article';
+  $('#full-translate').textContent = readingFull === 'translate' ? 'Contacting Google…' : 'Google Translate copy';
+  $('#full-direct').textContent = readingFull === 'anonymous' ? 'Fetching directly…' : 'Direct copy · shows your IP';
+  $('#full-status').textContent = readingFull === 'safe' ? 'Checking the page and the Internet Archive…' :
+    readingFull === 'translate' ? 'Requesting a copy through Google Translate…' :
+    readingFull === 'anonymous' ? 'Requesting the article directly…' : '';
   $('#mode').hidden = !live;
   $('#original').ariaPressed = String(!source?.active);
   $('#original').disabled = !live || !!source?.pending;
   $('#reader').disabled = $('#original').disabled || unavailable;
   $('#reader').ariaPressed = String(!!source?.active);
   $('#domain').textContent = live ? new URL(source.url).hostname : 'Current page';
-  $('#title').textContent = live ? source.title || source.url : 'Open a web page';
+  $('#title').textContent = live ? source.translatedTitle || source.title || source.url : 'Open a web page';
   const hint = $('#hint'), reason = viewReason(source);
   // Avoid repeating a live announcement on every keystroke in the composer.
   if (hint.textContent !== reason) hint.textContent = reason;
-  $('#scope').textContent = !live ? 'No page attached' : source.access || source.reason === 'access' ? 'Available text only'
+  $('#scope').textContent = !live ? 'No page attached' :
+    source.translated ? 'English translation' :
+    source.access?.full ? 'Full article' :
+    gated || source.reason === 'access' ? 'Available text only'
     : source.reason === 'media' ? 'Page text only' : 'Full page';
   models.lock(busy);
+  const translate = $('#translate'), askModel = models.current('ask');
+  translate.hidden = !source?.active || unavailable;
+  translate.disabled = !translation && (busy || !source?.active);
+  translate.toggleAttribute('data-english', !!source?.translated);
+  $('#translate span').textContent = translation ? 'Stop translation' : source?.translated ? 'Show original text' :
+    source?.cachedTranslation ? 'Show English' : 'Translate to English';
+  $('#translation-status').textContent = translation ? translation.progress :
+    source?.translated ? 'AI translation' : source?.cachedTranslation ? 'Saved in tab' : askModel?.service || '';
+  translate.title = translation ? 'Stop and keep the original text' : source?.cachedTranslation ?
+    'Switch languages without another AI request' : askModel ?
+    'Send Reader text to ' + askModel.service + ' · ' + askModel.label : 'Choose an Ask AI model in Settings';
   $('#analyze').disabled = $('#highlighter').disabled = busy || !live || unavailable;
   $('#export').disabled = busy || !live || (unavailable && !coverage.data);
   $('#highlighter').ariaPressed = String(!!source?.shown);
@@ -263,7 +291,7 @@ function render() {
   if (history.length) parts.push('AI conversation');
   if (coverage.data) parts.push('other reporting');
   $('#export-info').textContent = parts.length ? 'Includes ' + new Intl.ListFormat('en').format(parts) + '.' :
-    source?.access ? 'Only the public preview is available.' : 'Article only. Run Highlighter or ask a question to include analysis.';
+    gated ? 'Includes the public preview.' : 'Article only. Run Highlighter or ask a question to include analysis.';
   $('#send').disabled = exporting || coverage.busy || unavailable || !live || (!request && !input.value.trim());
   $('#send').replaceChildren(icon(request ? 'stop' : 'send'));
   $('#send').title = $('#send').ariaLabel = request ? 'Stop' : 'Send';
@@ -272,6 +300,7 @@ function render() {
 }
 function clearChat() {
   if (request) chrome.runtime.sendMessage({type:'cancel',id:request}).catch(()=>{});
+  translation = null;
   request = null;
   highlighting = false;
   history = [];
@@ -293,9 +322,11 @@ async function updateSource() {
   if (ticket !== generation) return;
   const previous = source;
   source = state ? {...state,tab:tab.id,title:tab.title} : null;
+  if (translation && !source?.translated && source?.readerId !== translation.readerId) stopTranslation();
   if (previous?.docId !== source?.docId || previous?.tab !== source?.tab ||
       JSON.stringify(previous?.access) !== JSON.stringify(source?.access)) {
     $('#formats').hidePopover();
+    $('#full-options').open = false;
     $('#messages').scrollTop = 0;
     clearChat();
   } else render();
@@ -306,7 +337,8 @@ async function updateSource() {
     const claim = await articleAction(target,'claim',{token:target.intent}).catch(()=>null);
     if (!claim?.claimed || !sameSource(target)) return;
     view('ask');
-    if (request || exporting) error('Wait for the current action to finish and click Highlighter again.');
+    if (request || exporting || coverage.busy || readingFull) error('Wait for the current action to finish and try again.');
+    else if (claim.task === 'translate') translateReader();
     else highlight();
   }
 }
@@ -328,6 +360,34 @@ for (const id of ['reader','original']) {
     updateSource();
   };
 }
+// A gated page keeps its preview until the reader chooses a source. Local
+// prose and the Internet Archive are the default action (the publisher is not
+// contacted). Google Translate and the direct copy are separate, labelled
+// choices because each contacts a third party. No route signs in or submits a
+// form.
+async function requestFull(route) {
+  if (!source || readingFull || request || exporting || coverage.busy) return;
+  const target = source;
+  readingFull = route;
+  error();
+  render();
+  try {
+    await articleAction(target,'full',{source:route});
+    await updateSource();
+    if (sameSource(target)) $('#messages').scrollTop = 0;
+  } catch (e) {
+    if (sameSource(target)) {
+      error(e.message);
+      if (route === 'safe') $('#full-options').open = true;
+    }
+  } finally {
+    readingFull = null;
+    render();
+  }
+}
+$('#full-read').onclick = () => requestFull('safe');
+$('#full-translate').onclick = () => requestFull('translate');
+$('#full-direct').onclick = () => requestFull('anonymous');
 
 // Guard the active tab both before and after an async trip to the native
 // host. The content script also verifies the exact article text on apply.
@@ -355,6 +415,69 @@ async function scopeChanged(target) {
   const message = 'Available text changed. Review the current page and try again.';
   if (sameSource(target)) error(message);
   throw new Error(message);
+}
+
+function stopTranslation() {
+  if (!translation) return;
+  chrome.runtime.sendMessage({type:'cancel',id:request}).catch(()=>{});
+  const {tab, docId, url} = translation.target;
+  toTab(tab,{type:'article',docId,url,action:'idle',requestId:request}).catch(()=>{});
+  translation = request = null;
+  render();
+}
+window.addEventListener('pagehide', stopTranslation);
+$('#translate').onclick = () => translation ? stopTranslation() : translateReader();
+
+async function translateReader() {
+  if (!source?.active || request || exporting || coverage.busy || readingFull) return;
+  const target = source, readerId = target.readerId;
+  error();
+  if (target.cachedTranslation) {
+    try {
+      await articleAction(target, 'switch-language', {readerId});
+      await updateSource();
+    } catch (e) {
+      if (sameSource(target)) error(e.message);
+    }
+    return;
+  }
+  const selected = readyModel('ask');
+  if (!selected) return;
+  const id = request = crypto.randomUUID();
+  const options = {requestId:id, readerId};
+  translation = {target, readerId, progress:'Preparing…'};
+  render();
+  try {
+    // Only the mounted Reader can supply these segments. Never use the
+    // general page capture, current prompt, chat history or UCC presets.
+    const {segments} = await articleAction(target,'translation-source',options);
+    if (request !== id) return;
+    const {batches, join} = translationBatches(segments);
+    const replies = [];
+    for (const [index, batch] of batches.entries()) {
+      if (index) await articleAction(target,'translation-check',options);
+      const tab = await activeTab();
+      if (request !== id) return;
+      if (!sameSource(target) || source.readerId !== readerId || tab?.id !== target.tab ||
+          tab.url !== target.url || tab.pendingUrl) throw new Error('Reader changed. Please try again.');
+      translation.progress = batches.length > 1 ? 'Part ' + (index + 1) + ' of ' + batches.length : 'Translating…';
+      render();
+      const response = await chrome.runtime.sendMessage({type:'translate',id,provider:selected.id,segments:batch});
+      if (request !== id) return;
+      if (!Array.isArray(response?.result)) throw new Error(response?.error || 'Could not translate the article.');
+      replies.push(response.result);
+    }
+    await articleAction(target,'translation-apply',{...options,values:join(replies)});
+    await updateSource();
+  } catch (e) {
+    if (request === id && sameSource(target)) error(e.message);
+  } finally {
+    toTab(target.tab,{type:'article',docId:target.docId,url:target.url,action:'idle',requestId:id}).catch(()=>{});
+    if (request === id) {
+      translation = request = null;
+      render();
+    }
+  }
 }
 async function changeMarks(action, index) {
   const target = source;
@@ -453,6 +576,7 @@ input.onkeydown = e=>{
 };
 $('#composer').onsubmit = e=>{
   e.preventDefault();
+  if (translation) return stopTranslation();
   if (request) {
     chrome.runtime.sendMessage({type:'cancel',id:request}).catch(()=>{});
     request = null;
@@ -470,7 +594,7 @@ $('#composer').onsubmit = e=>{
     render();
   } else if (input.value.trim()) ask(input.value.trim());
 };
-$('#analyze').onclick = () => ask(source?.access ? 'Analyze this public preview.' : 'Analyze this page.',preset.enabled);
+$('#analyze').onclick = () => ask(!!source?.access && !source.access.full ? 'Analyze this public preview.' : 'Analyze this page.',preset.enabled);
 async function ask(prompt, analysis = false) {
   if (!source || request || exporting || coverage.busy || (source.access && !source.access.words)) return;
   const selected = readyModel('ask');

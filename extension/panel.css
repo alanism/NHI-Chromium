@@ -117,7 +117,7 @@ input:is([type=search],[type=password]) { display:block; appearance:none; backgr
 #settings #remember-option { display:flex; align-items:center; justify-content:flex-start; gap:8px; cursor:pointer; font-size:13px }
 #settings #credentials { margin-top:5px }
 #settings label.row { margin-top:14px }
-#auto, #decisions, #remember-key, #extra-privacy { width:17px; height:17px; flex:none; accent-color:var(--blue); margin:0 }
+#auto, #decisions, #remember-key, #extra-privacy, #gpc { width:17px; height:17px; flex:none; accent-color:var(--blue); margin:0 }
 .primary { background:#174ee8; color:white; padding:8px 12px; border-radius:8px; font-size:13px }
 .primary:hover:enabled { background:#123eb9; color:white }
 #forget { font-size:13px; padding:8px 0 }
@@ -160,7 +160,7 @@ select { display:block; color:var(--ink); font:500 14px "NHI-sans",sans-serif; w
 }
 
 /* Keep page actions available while the reader scrolls a long conversation. */
-#tools { display:flex; align-items:center; gap:9px; margin-top:15px }
+#tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:15px }
 #tools > button {
   display:flex; gap:7px; align-items:center; justify-content:center;
   min-height:35px; font:500 13px "NHI-sans",sans-serif; border:1px solid var(--line);
@@ -169,7 +169,10 @@ select { display:block; color:var(--ink); font:500 14px "NHI-sans",sans-serif; w
 #tools > button:disabled, #highlights button:disabled { opacity:.5 }
 #tools > button:enabled:hover { background:var(--shade) }
 #tools #highlighter { flex:1; min-width:0 }
-#highlight-service { color:var(--muted); overflow:hidden; text-overflow:ellipsis; font-weight:400; font-size:12px }
+#tools #translate { flex:1 0 100%; min-width:0 }
+#tools #translate[data-english] { color:var(--blue); border-color:var(--blue); background:var(--soft) }
+#translation-status, #highlight-service { color:var(--muted); overflow:hidden; text-overflow:ellipsis; font-weight:400; font-size:12px }
+#translation-status:empty { display:none }
 #highlight-service:empty { display:none }
 @media (max-width:350px) { #highlight-service { display:none } }
 #tools #highlighter[aria-pressed=true] { color:var(--blue); border-color:var(--blue); background:var(--soft) }
@@ -235,8 +238,15 @@ select { display:block; color:var(--ink); font:500 14px "NHI-sans",sans-serif; w
 /* Keep the publisher's own sign-in flow available while reviewing a preview. */
 #coverage { margin-bottom:18px; border-bottom:1px solid var(--line); padding-bottom:16px }
 #access-notice { padding:11px 13px; border-radius:8px; background:var(--shade) }
-#access-notice strong { font-size:14px; font-weight:600 }
-#access-notice p { margin-top:3px }
+#access-notice strong { display:block; font-size:14px; font-weight:600 }
+#access-notice button { margin-top:10px }
+#access-notice #full-status:empty { display:none }
+#access-notice #full-status { margin-top:8px; font-size:13px; line-height:1.4; color:var(--ink) }
+#access-notice #full-explain { margin-top:6px; font-size:12px; line-height:1.4; color:var(--muted) }
+#access-notice #full-options { margin-top:8px }
+#access-notice #full-options summary { padding:0; font-size:13px; cursor:pointer; color:var(--blue) }
+#access-notice #full-options button { display:block; width:100%; margin-top:8px; background:var(--soft); color:var(--blue); border-radius:8px; padding:7px 10px; font-size:13px }
+#access-notice #full-options small { display:block; margin-top:4px; font-size:12px; line-height:1.35; color:var(--muted) }
 #coverage summary { cursor:pointer; font-weight:500; color:var(--blue); padding-top:12px }
 #coverage label { display:block; margin:12px 0 4px; font-size:13px; font-weight:500 }
 #coverage-topic { margin:0; padding:7px 9px; min-width:0; width:100%; border:1px solid var(--line); border-radius:8px; background:var(--paper) }

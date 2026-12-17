@@ -26,8 +26,11 @@
   const detector = globalThis.NHIDetection;
   const newId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
   let settings = {fontId:'sans'}, article, override, page = location.href, docId = newId();
+  // A full-text copy loaded for a gated page: {article, source:'page'|'archive'|'translate'|'anonymous'}.
+  let fullCopy = null, fullRequest = null;
   let timer, retries = 0, source, waiting = false;
   let marks = null, rule = null, intent, pendingRequest, timeout;
+  let alternate, translationPlan, busyTask, readerId;
   let evaluated = false, generation = 0, reason, probability;
   const windowMs = 1200;
   // A late reinjection into a tab that's already open must not restart the clock.
@@ -41,16 +44,90 @@
   // off. A gate without readable prose must never fall back to page capture.
   function restriction() {
     if (waiting) return null;
-    if (reader.active() && article?.preview) return {article,topic:article.title};
+    if (fullCopy) {
+      // A publisher can restore the article in place after sign-in. When the
+      // gate is gone, prefer the fresh page over a stored copy.
+      if (!globalThis.NHIPreview?.read()) return null;
+      return {article:fullCopy, topic:fullCopy.title, full:fullCopy.full};
+    }
+    const original = article?.translated ? alternate?.article : article;
+    if (reader.active() && original?.preview) return {article:original,topic:original.title};
     return globalThis.NHIPreview?.read() ?? null;
   }
   function readableArticle(limited = restriction()) {
+    if (reader.active() && article?.translated && matchesReader(limited)) return article;
     if (limited) return limited.article;
     return reader.active() ? article : (extract() || plainArticle());
   }
+  function matchesReader(limited) {
+    const original = article?.translated ? alternate?.article : article;
+    return !!original && (limited ? limited.article === original : !original.preview && !original.full);
+  }
+  const wordCount = text => text?.match(/\S+/gu)?.length || 0;
+  const countedWords = new WeakMap();
+  function articleWords(article) {
+    if (!article) return 0;
+    let words = countedWords.get(article);
+    if (words === undefined) countedWords.set(article, words = wordCount(article.textContent));
+    return words;
+  }
   function accessInfo(limited) {
-    return limited && {topic:limited.topic,
-      words:limited.article?.textContent.match(/\S+/gu)?.length || 0};
+    if (!limited) return undefined;
+    const info = {topic:limited.topic, words:articleWords(limited.article)};
+    if (limited.full) info.full = limited.full;
+    return info;
+  }
+  // Only accept a copy that adds a substantial passage beyond the preview.
+  function addsProse(candidate, preview) {
+    const words = articleWords(candidate);
+    return words >= 60 && words - wordCount(preview) >= 50;
+  }
+  // First use prose already in the page DOM. 'safe' (the default Read full
+  // article action) then asks the Internet Archive only. Google Translate and
+  // direct copies are separate, explicitly chosen actions because each
+  // contacts a third party. None of these routes signs in or sends cookies.
+  function readFull(route = 'safe') {
+    const mode = route === 'translate' || route === 'anonymous' ? route : 'safe';
+    if (!fullRequest) fullRequest = runFullRead(mode).finally(() => { fullRequest = null; });
+    return fullRequest;
+  }
+  function noCopyMessage(route) {
+    if (route === 'translate') return 'No Google Translate copy was found. Try another source.';
+    if (route === 'anonymous') return 'No direct copy was found. Try Find other reporting.';
+    return 'No full-text copy was found in the page or the Internet Archive. Try another source.';
+  }
+  async function runFullRead(route) {
+    if (fullCopy) {
+      if (!reader.active()) toggle(true, 'manual');
+      return panelState();
+    }
+    if (!ready()) throw new Error('Waiting for new page text. Try again after the page loads.');
+    const origin = page, ticket = docId, print = fingerprint();
+    const current = () => chrome.runtime.id && page === origin && docId === ticket;
+    const unchanged = () => {
+      if (!current()) throw new Error('Page changed. Please try again.');
+      if (fingerprint() !== print) throw new Error('Page changed. Please try again.');
+    };
+    const preview = globalThis.NHIPreview?.read()?.article?.textContent || '';
+    let found = reader.extractFull?.();
+    let source = 'page';
+    if (!addsProse(found, preview)) {
+      found = null;
+      for (const name of route === 'safe' ? ['archive'] : [route]) {
+        const copy = await chrome.runtime.sendMessage({type:'fulltext', route:name, url:origin})
+          .catch(() => null);
+        unchanged();
+        if (!copy?.html) continue;
+        const candidate = reader.extractHtml(copy.html, origin);
+        if (addsProse(candidate, preview)) { found = candidate; source = name; break; }
+      }
+    }
+    if (!found) throw new Error(noCopyMessage(route));
+    found = {...found, full:source};
+    delete found.preview;
+    fullCopy = found;
+    toggle(true, 'manual');
+    return panelState();
   }
   let lastScope;
   function panelState(limited = restriction()) {
@@ -63,7 +140,10 @@
     }
     lastScope = scope;
     return {
-      ...state(), access, intent, highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active(),
+      ...state(), access, intent, readerId:reader.active() ? readerId : undefined,
+      translated:!!article?.translated, cachedTranslation:!!alternate,
+      translatedTitle:article?.translated ? article.title : undefined,
+      highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active(),
       noteCount:notes?.items.length ?? 0, notesShown:!!notes?.visible && reader.active()
     };
   }
@@ -77,10 +157,16 @@
     notify();
   }
   function syncButton() {
-    reader.setHighlighter({shown:!!marks?.visible, count:marks?.items.length ?? 0, busy:!!(intent || pendingRequest)});
+    const working = !!(intent || pendingRequest);
+    reader.setHighlighter({shown:!!marks?.visible, count:marks?.items.length ?? 0,
+      busy:working && busyTask !== 'translate', locked:working});
+    reader.setTranslation({translated:!!article?.translated, cached:!!alternate,
+      busy:working, translating:working && busyTask === 'translate'});
   }
-  function busy(token, opening = false) {
+  function busy(token, opening = false, task = 'highlight') {
     clearTimeout(timeout);
+    busyTask = task;
+    if (!token || task !== 'translate') translationPlan = null;
     intent = opening ? token : undefined;
     pendingRequest = opening ? undefined : token;
     syncButton();
@@ -94,10 +180,14 @@
       documentAction({docId,url:page,action:marks.visible ? 'hide' : 'show'});
       return;
     }
+    openTool('highlight');
+  }
+  function openTool(task) {
+    if (!reader.active() || intent || pendingRequest) return;
     // A trusted reader click can open a fresh panel. Its one-use token is
     // scoped to this document and expires if the panel never connects.
     const token = newId();
-    busy(token,true);
+    busy(token,true,task);
     ask().then(opened => {
       if (intent !== token) return;
       if (opened) notify();
@@ -105,9 +195,10 @@
     });
   }
   function mount() {
+    readerId = newId();
     reader.mount(article, settings, inlineHighlight, ask, () => {
-      if (override === undefined || (!article.preview && restriction())) toggle(false,'access');
-    });
+      if (override === undefined || (!article.preview && !fullCopy && restriction())) toggle(false,'access');
+    }, () => openTool('translate'));
   }
   function draw() {
     const shouldRead = override ?? automatic();
@@ -125,12 +216,59 @@
       syncButton();
     } else {
       if (reader.active()) {
+        if (article?.translated) ({article,marks,notes} = alternate);
+        alternate = null;
         margins?.clear();
         annotations.clear();
         reader.unmount();
       }
     }
     notify();
+  }
+
+  // Cache each language's exact article and annotations for this Reader
+  // session. Only swap after all batches succeed, keeping the source intact.
+  function switchLanguage(next) {
+    const paper = reader.scroller();
+    const position = paper.scrollTop / Math.max(1, paper.scrollHeight - paper.clientHeight);
+    margins?.clear();
+    annotations.clear();
+    try {
+      reader.replaceLanguage(next.article);
+      readerId = newId();
+      alternate = {article,marks,notes};
+      ({article,marks,notes} = next);
+    } finally {
+      busy();
+      if (marks?.visible) marks.items = annotations.paint(marks.items);
+      draw();
+      paper.scrollTop = position * (paper.scrollHeight - paper.clientHeight);
+    }
+    return panelState();
+  }
+
+  function translationAction(message, limited) {
+    if (!reader.active() || message.readerId !== readerId || !matchesReader(limited)) {
+      throw new Error('Reader text changed. Reopen AI Reader and try again.');
+    }
+    if (message.action === 'switch-language') {
+      if (!alternate || pendingRequest) throw new Error('Translation is unavailable. Try again.');
+      return switchLanguage(alternate);
+    }
+    if (message.action === 'translation-source') {
+      if (!message.requestId || pendingRequest || alternate) throw new Error('Reader is busy. Try again.');
+      translationPlan = reader.translationPlan(article);
+      busy(message.requestId, false, 'translate');
+      return {...state(),segments:translationPlan.segments};
+    }
+    if (!translationPlan || pendingRequest !== message.requestId) {
+      throw new Error('Translation stopped. Please try again.');
+    }
+    if (message.action === 'translation-check') {
+      busy(message.requestId, false, 'translate');
+      return state();
+    }
+    return switchLanguage({article:translationPlan.apply(message.values)});
   }
   function toggle(enabled, cause = 'manual', prepared) {
     generation++;
@@ -171,8 +309,9 @@
     if (action === 'check-source') return panelState();
     if (action === 'claim') {
       const claimed = !!intent && message.token === intent;
+      const task = busyTask;
       if (claimed) busy();
-      return {...state(),claimed};
+      return {...state(),claimed,task};
     }
     if (action === 'idle') {
       if (message.requestId === pendingRequest) busy();
@@ -201,6 +340,9 @@
     if ('expectedAccess' in message && JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
       return {...panelState(limited),scopeChanged:true};
     }
+    if (['translation-source','translation-check','translation-apply','switch-language'].includes(action)) {
+      return translationAction(message, limited);
+    }
     const current = readableArticle(limited);
     const snapshot = annotations.snapshot(current);
     if (!snapshot?.text?.trim()) throw new Error('There is no article text to process.');
@@ -216,7 +358,10 @@
     }
     if (action === 'snapshot') {
       if (message.requestId) busy(message.requestId);
-      return {...panelState(limited), article:{...snapshot, url:page, preview:!!current.preview}, model:marks?.model, notes:notes?.items};
+      const articleOut = {...snapshot, url:page, preview:!!current.preview};
+      if (current.translated) articleOut.translated = true;
+      if (current.full) articleOut.full = current.full;
+      return {...panelState(limited), article:articleOut, model:marks?.model, notes:notes?.items};
     }
     if (action === 'annotate') {
       if (message.text !== snapshot.text) throw new Error('The article changed. Analyze the current page for margin notes.');
@@ -293,8 +438,10 @@
     marks = null;
     busy();
     if (!anchor) {
+      alternate = null;
       evaluated = false;
       reason = probability = undefined;
+      fullCopy = null;
       // Query updates while typing, filtering or closing dialogs must not
       // clear the interaction guard for this page.
       if (newPath) detector?.reset();
@@ -422,13 +569,31 @@
         if ('expectedAccess' in message && JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
           return reply({...panelState(limited),scopeChanged:true});
         }
-        if (!limited) reply({...reader.capture(), docId});
-        else reply({docId,url:page,title:limited.topic,preview:true,
+        if (reader.active() && article?.translated && matchesReader(limited)) {
+          reply({docId, url:page, title:article.title, preview:!!article.preview,
+            text:annotations.snapshot(article).text});
+        } else if (!limited) reply({...reader.capture(), docId});
+        else reply({docId,url:page,title:limited.topic,preview:!limited.full,
+          ...(limited.full ? {full:limited.full} : {}),
           text:annotations.snapshot(limited.article)?.text || ''});
         break;
       }
       case 'status': reply(panelState()); break;
       case 'article':
+        if (message.action === 'full') {
+          if (message.docId !== docId || message.url !== page) {
+            reply({error:'Page changed. Please try again.'});
+            break;
+          }
+          const limited = restriction();
+          if ('expectedAccess' in message &&
+              JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
+            reply({...panelState(limited), scopeChanged:true});
+            break;
+          }
+          readFull(message.source).then(reply).catch(error => reply({error:error.message}));
+          return true;
+        }
         try { reply(documentAction(message)); }
         catch (error) { reply({error:error.message}); }
         break;

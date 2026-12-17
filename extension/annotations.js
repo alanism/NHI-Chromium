@@ -163,7 +163,7 @@
     const text = indexText(story(), runs);
     if (items.some(n => text.slice(n.start,n.end) !== n.quote)) return false;
     // Split at each boundary so a framing note can take precedence without
-    // coloring the rest of an overlapping insight as possible bias.
+    // coloring the rest of an overlapping insight as framing.
     const edges = [...new Set(items.flatMap(n => [n.start,n.end]))].sort((a,b) => a-b);
     const spans = [];
     for (let i = 1; i < edges.length; i++) {

@@ -23,6 +23,18 @@ const history = [
   { role:'user', content:'Unanswered draft' },
 ];
 
+test('full-article provenance appears only for archived and anonymous copies', () => {
+  const base = {article:{title:'A changing river', text:'Body text.', siteName:'Field Notes'}};
+  for (const format of ['md', 'html']) {
+    assert.match(formatExport(format, {...base, article:{...base.article, full:'archive'}}).content, /Archived copy/);
+    assert.match(formatExport(format, {...base, article:{...base.article, full:'translate'}}).content, /Google Translate copy/);
+    assert.match(formatExport(format, {...base, article:{...base.article, full:'anonymous'}}).content,
+      /Direct copy \(publisher saw your IP\)/);
+    assert.doesNotMatch(formatExport(format, {...base, article:{...base.article, full:'page'}}).content,
+      /Archived copy|Google Translate copy|Direct copy \(publisher saw your IP\)/);
+  }
+});
+
 test('both formats include attribution, ordered notes, completed exchanges and UCC display names', () => {
   const highlights = [note('when','At dawn 🌊','Time of reopening'), note('what','bridge closed','Key event')];
   for (const format of ['md', 'html']) {
@@ -102,7 +114,7 @@ test('section headings preserve offsets and leave prose in separate paragraphs',
   assert.match(formatExport('md', data).content, /🌊 First\.\n\n### The river\n\nSecond\.\n\nThird\./);
 });
 
-test('all palette entries get labels and colors, and political notes include a framing caveat', () => {
+test('all palette entries have labels and colors in a single highlight list', () => {
   const kinds = Object.keys(globalThis.NHIMarks);
   const text = kinds.join(' ');
   const highlights = kinds.map(kind => ({ kind, text:kind, start:text.indexOf(kind), end:text.indexOf(kind)+kind.length }));
@@ -112,7 +124,8 @@ test('all palette entries get labels and colors, and political notes include a f
     assert.ok(html.includes('background-color:' + color + ';color:' + ink));
   }
   for (const format of ['html','md']) {
-    assert.match(formatExport(format, { article:{ text }, highlights }).content, /Political labels.*interpretations/);
+    const content = formatExport(format, { article:{ text }, highlights }).content;
+    assert.match(content, format === 'html' ? /<h2>Highlights<\/h2>\s*<ol>/ : /## Highlights\n\n### 1 · /);
     assert.doesNotMatch(formatExport(format, { article, model:'unused' }).content, /Political|Highlights|Questions and answers|unused/);
   }
 });

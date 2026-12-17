@@ -10,11 +10,14 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const shop = 'shop.publisher.test', essential = 'cdn.essential.test';
-const tracker = 'analytics.tiktok.com', tags = 'www.googletagmanager.com';
-const hosts = [shop, essential, tracker, tags];
+const tracker = 'analytics.tiktok.com', basic = 'ads.doubleclick.net';
+const tags = ['cdn.amplitude.com','cdn.mxpnl.com','cdn.segment.com',
+  'static.cloudflareinsights.com','static.hotjar.com','www.googletagmanager.com'];
+const hosts = [shop, essential, tracker, ...tags, basic];
+const imageHosts = [shop, essential, tracker, 'www.googletagmanager.com'];
 const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64');
 
-test('Chromium blocks trackers and strips tracking cookies while preserving sign-in and essential requests',
+test('Chromium blocks tracker scripts and cookies while preserving sign-in and essential requests',
   {timeout:25000}, async t => {
   const dir = await mkdtemp(join(tmpdir(),'nhi-ad-privacy-'));
   const env = {HOME:dir,PATH:process.env.PATH,LANG:'C.UTF-8'};
@@ -37,7 +40,7 @@ test('Chromium blocks trackers and strips tracking cookies while preserving sign
   const hits = new Map();
   server = createServer({cert,key:await readFile(join(dir,'key.pem'))},(req,res)=>{
     const host = req.headers.host.split(':')[0];
-    const phase = /^\/(seed|control|protected|probe)\.gif$/.exec(req.url)?.[1];
+    const phase = /^\/(seed|control|protected|probe)\.(?:gif|js)$/.exec(req.url)?.[1];
     if (!hosts.includes(host) || !phase && req.url !== '/sign-in') {
       res.writeHead(404).end();
       return;
@@ -50,6 +53,11 @@ test('Chromium blocks trackers and strips tracking cookies while preserving sign
       return;
     }
     hits.set(host,req.headers.cookie || '');
+    if (req.url.endsWith('.js')) {
+      res.writeHead(200,{...headers,'Content-Type':'application/javascript'});
+      res.end('window.loadedScripts.push(new URL(document.currentScript.src).hostname);');
+      return;
+    }
     // Partitioned cookies keep this comparison meaningful even if Chromium
     // independently refuses ordinary cross-site cookies.
     const cookie = host === shop ? 'session='+phase+'; SameSite=Lax' : 'test='+phase+'; SameSite=None; Partitioned';
@@ -88,7 +96,24 @@ test('Chromium blocks trackers and strips tracking cookies while preserving sign
   assert.deepEqual(await match('https://js.stripe.com/v3/','script'),[]);
   assert.deepEqual(await match('https://analytics.tiktok.com/','main_frame'),[]);
   assert.deepEqual(await match('https://analytics.tiktok.com/','script','https://www.tiktok.com'),[]);
-  assert.deepEqual(await match('https://www.googletagmanager.com/','main_frame'),[]);
+  const brokers = JSON.parse(await readFile('extension/privacy.json','utf8')).find(r=>r.id===106).condition.requestDomains;
+  assert.ok(brokers.includes('id5-sync.com'));
+  for (const broker of brokers) {
+    const url = 'https://sync.'+broker+'/pixel';
+    for (const initiator of ['https://publisher.test/story','https://account.publisher.test/profile','https://publisher.test/subscribe']) {
+      assert.deepEqual(await match(url,'image',initiator),[106],broker+' third-party pixel');
+      assert.deepEqual(await match(url,'xmlhttprequest',initiator),[106],broker+' third-party data');
+    }
+    assert.deepEqual(await match(url,'main_frame'),[],broker+' direct navigation');
+  }
+  for (const host of tags) {
+    const url = 'https://'+host+'/loader.js';
+    for (const type of ['script','image','xmlhttprequest']) {
+      assert.deepEqual(await match(url,type),[105],host+' '+type);
+    }
+    assert.deepEqual(await match(url,'main_frame'),[],host+' navigation');
+    assert.deepEqual(await match(url,'script','https://'+host),[],host+' same site');
+  }
 
   const page = browser.pages()[0];
   await page.goto('https://'+shop+':'+port+'/sign-in',{timeout:5000});
@@ -99,17 +124,39 @@ test('Chromium blocks trackers and strips tracking cookies while preserving sign
       image.onload = ()=>done(true);
       image.onerror = ()=>done(false);
       image.src = 'https://'+host+':'+port+'/'+phase+'.gif';
-    }))),{hosts,phase,port});
-    assert.deepEqual(images,hosts.map(h=>h!==tracker || phase!=='protected'),phase+' image loads');
-    return hosts.map(h=>hits.get(h));
+    }))),{hosts:imageHosts,phase,port});
+    assert.deepEqual(images,imageHosts.map(h=>phase!=='protected' || h===shop || h===essential),phase+' image loads');
+    return imageHosts.map(h=>hits.get(h));
+  }
+  async function scripts(phase) {
+    hits.clear();
+    const {loads,executed} = await page.evaluate(async ({hosts,phase,port})=>{
+      window.loadedScripts = [];
+      const loads = await Promise.all(hosts.map(host=>new Promise(done=>{
+        const script = document.createElement('script');
+        script.onload = ()=>done(true);
+        script.onerror = ()=>done(false);
+        script.src = 'https://'+host+':'+port+'/'+phase+'.js';
+        document.head.append(script);
+      })));
+      return {loads,executed:window.loadedScripts.sort()};
+    },{hosts,phase,port});
+    // The base ruleset still blocks DoubleClick when extra privacy is off.
+    const allowed = (phase==='protected' ? [shop,essential] : hosts.filter(h=>h!==basic)).sort();
+    assert.deepEqual(loads,hosts.map(h=>allowed.includes(h)),phase+' script loads');
+    assert.deepEqual(executed,allowed,phase+' scripts executed');
+    assert.deepEqual([...hits.keys()].sort(),allowed,phase+' script requests reaching the server');
   }
   // First prove the browser accepts and sends all four cookies. Then check
   // the wire with protection enabled and probe what the browser stored.
   await toggle(false);
   assert.deepEqual(await load('seed'),['session=signed','','','']);
   assert.deepEqual(await load('control'),['session=seed','test=seed','test=seed','test=seed']);
+  await scripts('control');
   await toggle(true);
-  assert.deepEqual(await load('protected'),['session=control','test=control',undefined,'']);
+  assert.deepEqual(await load('protected'),['session=control','test=control',undefined,undefined]);
+  await scripts('protected');
   await toggle(false);
   assert.deepEqual(await load('probe'),['session=protected','test=protected','test=control','test=control']);
+  await scripts('probe');
 });

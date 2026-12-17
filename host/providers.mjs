@@ -122,7 +122,7 @@ export async function requestParts(provider, body, key, signal, fetcher) {
   });
   if (!response.ok) {
     const messages = {
-      400:name + ' rejected this request. The page may exceed the model’s context limit.',
+      400:name + ' rejected this request. Check the input length and model settings.',
       401:'The ' + name + ' API key was rejected. Check it in Settings.',
       402:name + ' reported an insufficient API balance.',
       403:'This key has no access to the requested ' + name + ' model.',

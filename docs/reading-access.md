@@ -1,34 +1,35 @@
-# Reader access and ad privacy
+# Reading data flow
 
-## Engineering council review · 17 December 2026
-
-This review used the project's engineering reference cards as design prompts. The findings come from NHI's code and Chromium tests. The people named on the cards did not participate.
-
-The product goal is to help a reader understand an event while preserving the difference between the original story, a preview and other coverage. A subscription controls what the publisher makes available to a particular session. A verification screen asks the visitor to complete a separate check. Neither establishes what the missing article says. Advertising controls operate independently of both.
-
-## Reading decisions
-
-| What the browser can read | Reader action | What the reader can verify |
+| Action | Recipient | Data |
 | --- | --- | --- |
-| An open story or a complete story in an authorized session | Apply the usual article decision. Keep the switch to Original available. | The original and the extracted article can be compared. |
-| A public introduction followed by an access prompt | Keep Original initially. Offer Read preview. Limit article analysis and exports to the readable lead. | The word count, preview label and extracted paragraphs are visible together. |
-| A challenge or a page with no readable article | Leave the access check with the publisher. Offer an editable topic search. | No article enters chat, highlights or export. Public results can be saved separately. |
-| A podcast or video without a transcript | Label the page description and offer other reporting. | No transcript is inferred from a description. |
-| The scope changes while the panel is open | Stop the stale action, refresh the scope and require another click. | A preview request cannot silently become a full-page model request after sign-in. |
+| Open an article while signed in | Publisher | Article URL and the browser’s session credentials. The publisher receives the request before Reader opens. |
+| Switch to Reader | Local extension | Title and rendered article text. The original tab stays loaded. |
+| Translate to English | Selected Ask AI provider | Reader headline, byline and prose in ordered batches. The request omits page and link metadata, code blocks, history and presets. |
+| Show original text or Show English | Local extension | Switches between the two copies in memory while Reader is open. |
+| Run automatic Decisions | OpenAI | Structural counts and yes/no signals. Turn off **Use OpenAI Decisions** to classify pages locally. |
+| Ask AI or analyze | Selected Ask AI provider | Page title, URL origin and path, page text, prompt, selected preset and up to ten prior messages. |
+| Run Highlighter | Selected Highlighter provider | Article title, URL origin and path, and extracted article text. |
+| Find other reporting | Bing News | The edited search terms. |
+| Summarize results | Selected Ask AI provider | Topic, headlines, outlets, publication dates and excerpts. |
+| Export | Local file | Article or preview, selected reporting, highlights, notes and completed answers. |
+| Read full article from the page | Local extension | Prose already delivered to the browser. No request is made. |
+| Read full article from an archive | Internet Archive | Cleaned article address. The Internet Archive sees the request and your IP address. The publisher is not contacted. |
+| Google Translate copy (chosen under Other sources) | Google Translate proxy | Cleaned article address. Google sees the article address and your IP address; the publisher sees a request from Google’s network and returns a proxy copy. |
+| Direct copy (chosen under Other sources) | Publisher | One request for the cleaned article address without cookies, referrer, cache or script execution. Your IP address and request timing are visible to the publisher. |
 
-## Decisions from the council
+**Read full article** runs only the page-text and Internet Archive steps. The Google Translate copy and the direct copy each require their own click in **Other sources**, where the recipient disclosure is shown before the request.
 
-- **Reader control, using the Geoffrey Litt card.** Show the exact topic before search. Suggest shorter terms once for long headlines. Keep all reader edits. Selecting a numbered citation focuses the source in the panel. The headline alone opens a new tab.
-- **Reliability, using the Cindy Sridharan card.** Check the active document and the available text again when taking an action. Separate previews from challenges. For cookie tests, first prove the test browser sends and stores the test cookies with protection off.
-- **Evidence, using the Simon Willison card.** Keep the original, news results and AI interpretation separate. Show the destination hostname as well as the outlet, mark headline-only results, and drop claims with invalid source numbers. A valid citation number cannot establish the truth of a claim.
-- **Untrusted input, using the Nicholas Carlini card.** Treat article text and news snippets as data. A feed item cannot make NHI fetch another article or invoke an agent. The optional summary receives only topic, source labels, dates, headlines and excerpts. Render plain text and validate outbound links.
-- **Ad privacy.** Use local browser rules before page rendering in both views. Block known third-party ad requests, target only the advertising paths on shared services and remove cookie headers on selected third-party tag resources. Preserve ordinary navigation, first-party sessions and consent controls. No AI, cookie database access or new permissions are required.
+NHI saves reader preferences, site rules, model choices and the selected preset. It keeps the article, chat and annotations in memory during use. The browser manages its own history. Publisher account records live on the publisher’s systems.
 
-## Evidence and next checks
+## Network controls
 
-1. [Preview fixtures](../tests/preview.test.mjs) cover visibility, clipping, subscription boundaries and verification. [Panel tests](../tests/panel.test.mjs) cover sign-in at the same URL, source inspection, export and the settings switch.
-2. [News search](../tests/coverage.test.mjs), [model transport](../tests/coverage-ai.test.mjs) and [export tests](../tests/coverage-export.test.mjs) separate search from paid processing, check unsafe input and reject unsupported references.
-3. [Ad privacy tests](../tests/ad-privacy.test.mjs) use a disposable profile and local HTTPS server with protection off and on. Check both network delivery and cookie updates. Include a signed-in test page, an unrelated service and login and payment URLs as controls.
-4. Before expanding coverage, compare public or authorized examples against what a reader actually sees. Record missed public paragraphs, false preview labels, search relevance, incorrect citations and any broken interactive controls. Add minimized fixtures for failures. Keep publisher text, credentials, cookies and private browsing history out of the repository.
+Chromium applies [base ad rules](../extension/ads.json) and [additional tracking rules](../extension/privacy.json) to third-party requests. The additional rules cover scripts, pixels and identifier matching on article, subscription and account pages.
 
-These checks establish behavior on the tested pages. They do not guarantee complete extraction, accurate summaries, or protection against every tracker. First-party tracking, scripts writing their own storage and fingerprinting remain outside the cookie rules.
+The optional [Global Privacy Control header](../extension/gpc.json) sends a do-not-sell-or-share preference. The recipient handles the request.
+
+## Verification
+
+- [Reader](../tests/preview.test.mjs) and [panel](../tests/panel.test.mjs) tests cover preview boundaries, article changes after sign-in and source citations.
+- [Search](../tests/coverage.test.mjs), [summary](../tests/coverage-ai.test.mjs) and [export](../tests/coverage-export.test.mjs) tests verify which fields reach each destination.
+- [Full-text](../tests/fulltext.test.mjs) tests cover local, archived, Google Translate and anonymous copies, rejected preview-only copies, fetch option values (omit credentials and referrer, no cache, reject redirects), stripped scripts and pixels, and the absence of tracker image requests. Wire-level header absence was checked with a separate probe; the test suite stubs fetch and does not capture network headers.
+- [Tracker](../tests/ad-privacy.test.mjs) and [header](../tests/gpc.test.mjs) tests use temporary Chromium profiles and local servers to check request delivery, script execution, session cookies and header changes.

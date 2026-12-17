@@ -1,5 +1,5 @@
 // Runs in the extension's isolated world. The original document stays alive
-// behind the reader. It remains the sole source for full-page questions.
+// behind the reader. Full-page questions and Reader translations have separate inputs.
 (() => {
   'use strict';
   if (typeof globalThis.NHIReader?.capture === 'function') return;
@@ -245,6 +245,48 @@
     return DOMPurify.sanitize(article.content, { ...SAFE_HTML, RETURN_DOM_FRAGMENT: true });
   }
 
+  // Start from the same sanitized fragment as mount(). Keep attributes,
+  // code, UI, highlights and notes out of the translation request.
+  function translationPlan(article) {
+    const fragment = articleFragment(article);
+    const body = fragment.ownerDocument.createElement('div');
+    body.append(fragment);
+    const segments = [], targets = [];
+    const english = {...article, translated:true, lang:'en', dir:'ltr'};
+    function include(target, key) {
+      const value = target[key];
+      if (!value || !/\p{L}/u.test(value)) return;
+      segments.push(value.trim());
+      targets.push({target,key});
+    }
+    include(english, 'title');
+    include(english, 'byline');
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement.closest('pre,code,kbd,samp,var')) include(node, 'data');
+    }
+    if (!segments.length) throw new Error('No Reader text to translate.');
+    return {segments, apply(values) {
+      if (!Array.isArray(values) || values.length !== targets.length ||
+          values.some(value => typeof value !== 'string' || !value.trim())) {
+        throw new Error('Incomplete translation. Please try again.');
+      }
+      targets.forEach(({target,key}, index) => {
+        // Model output only replaces text. Preserve spaces around inline links.
+        target[key] = target[key].replace(/\S[\s\S]*\S|\S/u, () => values[index].trim());
+      });
+      for (const element of body.querySelectorAll('[lang],[dir]')) {
+        element.removeAttribute('lang');
+        element.removeAttribute('dir');
+      }
+      english.content = body.innerHTML;
+      english.textContent = body.textContent;
+      english.length = body.textContent.length;
+      return english;
+    }};
+  }
+
   function extract(preferReader = false) {
     const threshold = articleThreshold(preferReader);
     if (!threshold || document.getElementsByTagName('*').length > 30000) return null;
@@ -267,6 +309,123 @@
       // Unusual or malformed pages should keep working in their original view.
       return null;
     }
+  }
+
+  // Full-text extraction ignores the gate that hides prose already delivered to
+  // the browser. It runs on a detached copy; the live page is never changed.
+  const FULL_SKIP = `[data-nhi-ui], [role="textbox"], [role="searchbox"], [role="combobox"],
+    [role="spinbutton"], script, style, noscript, template, link, meta, input, textarea, select,
+    option, output, canvas, object, embed, audio, video, svg, img, picture, source, iframe,
+    button, nav, aside, footer, form, #onetrust-consent-sdk, dialog:not([open]),
+    [aria-modal="true"], ${ADS}`;
+  const revealProps = ['display','visibility','opacity','filter','clip-path','clip','mask-image',
+    'max-height','max-width','overflow','overflow-x','overflow-y','webkit-text-security'];
+  function reveal(el) {
+    const style = el.hasAttribute('style');
+    if (!style && !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true') return;
+    if (el.hasAttribute('hidden')) el.removeAttribute('hidden');
+    if (el.getAttribute('aria-hidden') === 'true') el.removeAttribute('aria-hidden');
+    if (style) for (const prop of revealProps) {
+      if (el.style.getPropertyValue(prop)) el.style.removeProperty(prop);
+    }
+  }
+  function gateRule() {
+    const detection = globalThis.NHIDetection;
+    const gates = detection?.gates.split(',').filter(sel =>
+      !/^(?:input|iframe|#challenge|\[data-testid="sign-in-gate")/.test(sel)).join(',') || '';
+    const prompt = el => !!gates && el.matches(gates) && el.textContent.length < 2400 &&
+      detection.accessText(el.textContent.replace(/\s+/g,' ')) &&
+      !el.querySelector('article,[itemprop="articleBody"]');
+    return {gates, prompt};
+  }
+  function fullCopy() {
+    const copy = document.cloneNode(true);
+    const source = document.body.querySelectorAll('*');
+    const targets = copy.body.querySelectorAll('*');
+    const {prompt} = gateRule();
+    for (let i = 0; i < source.length; i++) {
+      const el = source[i], target = targets[i];
+      if (!target?.isConnected) continue;
+      if (el.matches(FULL_SKIP) || el.isContentEditable || getComputedStyle(el).webkitTextSecurity !== 'none') {
+        target.remove();
+        continue;
+      }
+      // Remove a small subscription prompt, never a wrapper around the story.
+      if (prompt(el)) { target.remove(); continue; }
+      reveal(target);
+    }
+    return copy;
+  }
+  function cleanExtracted(content) {
+    const cleaned = DOMPurify.sanitize(content, { ...SAFE_HTML, RETURN_DOM: true });
+    // A gate prompt can survive beside real prose. Drop short prompt blocks.
+    for (const el of cleaned.querySelectorAll('p,h1,h2,h3,h4,h5,h6')) {
+      const text = normalize(el.textContent);
+      if (text.length < 260 && globalThis.NHIDetection?.accessText(text)) el.remove();
+    }
+    return cleaned;
+  }
+  function finishExtracted(article, cleaned, title) {
+    const links = [...cleaned.querySelectorAll('a')].reduce((n, a) => n + a.textContent.length, 0);
+    const textContent = cleaned.textContent;
+    if (!textContent.trim() || links > textContent.length * 0.35) return null;
+    article.title = normalize(title || '') || article.title || '';
+    article.content = cleaned.innerHTML;
+    article.textContent = textContent;
+    article.length = textContent.length;
+    return article;
+  }
+  function extractFull() {
+    try {
+      if (!document.body || document.getElementsByTagName('*').length > 30000) return null;
+      const copy = fullCopy();
+      prepareBody(copy.body);
+      const heading = copy.querySelector('article h1, main h1, h1')?.textContent;
+      const article = new Readability(copy, { charThreshold: 100 }).parse();
+      if (!article?.content || typeof article.textContent !== 'string' ||
+          article.textContent.trim().length < 280) return null;
+      const cleaned = cleanExtracted(article.content);
+      return finishExtracted(article, cleaned,
+        heading || document.querySelector('h1')?.innerText || document.title);
+    } catch { return null; }
+  }
+
+  // Parse a fetched or archived HTML string in an inert document. Scripts do
+  // not run, subresources never load, and images are removed so rendering the
+  // copy cannot leak a request to the publisher or a third party.
+  const FETCH_SKIP = 'script,style,noscript,template,iframe,frame,frameset,object,embed,' +
+    'form,input,textarea,select,button,nav,aside,footer,dialog,link,meta,base,img,picture,' +
+    'source,video,audio,svg,canvas';
+  function extractHtml(html, href) {
+    try {
+      if (typeof html !== 'string' || !html.trim()) return null;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      if (!doc.body || doc.getElementsByTagName('*').length > 40000) return null;
+      doc.querySelectorAll(FETCH_SKIP).forEach(el => el.remove());
+      const {prompt} = gateRule();
+      for (const el of [...doc.body.querySelectorAll('*')]) {
+        if (!el.isConnected) continue;
+        if (prompt(el)) { el.remove(); continue; }
+        reveal(el);
+      }
+      // Readability moves the headline out of the document while parsing.
+      const heading = doc.querySelector('article h1, main h1, h1')?.textContent;
+      const article = new Readability(doc, { charThreshold: 100 }).parse();
+      if (!article?.content || typeof article.textContent !== 'string' ||
+          article.textContent.trim().length < 280) return null;
+      const cleaned = cleanExtracted(article.content);
+      let base;
+      try { base = new URL(href); } catch { base = null; }
+      if (base) for (const a of cleaned.querySelectorAll('a[href]')) {
+        try { a.setAttribute('href', new URL(a.getAttribute('href'), base).href); }
+        catch { a.removeAttribute('href'); }
+      }
+      const finished = finishExtracted(article, cleaned, heading);
+      if (finished && base && (!finished.siteName || finished.siteName === base.hostname)) {
+        finished.siteName = base.hostname.replace(/^www\./, '');
+      }
+      return finished;
+    } catch { return null; }
   }
 
   const readerCSS = `
@@ -417,10 +576,10 @@
     return button;
   }
 
-  function setHighlighter({ shown = false, busy = false, count = 0 } = {}) {
+  function setHighlighter({ shown = false, busy = false, locked = false, count = 0 } = {}) {
     if (!view?.highlight) return;
     const { highlight, total } = view;
-    highlight.disabled = busy;
+    highlight.disabled = busy || locked;
     highlight.setAttribute('aria-pressed', String(shown));
     highlight.setAttribute('aria-busy', String(busy));
     total.hidden = !count && !busy;
@@ -428,6 +587,18 @@
     highlight.title = busy ? 'Finding key passages…' : count
       ? (shown ? 'Hide ' : 'Show ') + count + (count === 1 ? ' highlight' : ' highlights')
       : 'Highlight key passages with AI';
+  }
+
+  function setTranslation({translated, cached, busy, translating}) {
+    const button = view?.translate;
+    if (!button) return;
+    const label = translating ? 'Translating…' : translated ? 'Show original text' :
+      cached ? 'Show English' : 'Translate to English';
+    button.disabled = busy;
+    button.lastChild.data = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-busy', String(translating));
+    button.title = !cached && !translating ? 'Translate Reader text with your Ask AI model' : label;
   }
 
   // The page owns its consent controls. Leave focus and pointer input with
@@ -459,7 +630,48 @@
     sync();
   }
 
-  function mount(article, settings, onHighlight, onAsk, onBlocked) {
+  function setStoryHeader(article) {
+    const {story, headline, author, duration, language, preview} = view;
+    story.lang = article.lang || document.documentElement.lang || '';
+    story.dir = article.dir || 'auto';
+    headline.textContent = article.title || '';
+    if (author) author.textContent = article.byline;
+    const words = article.textContent?.match(/\S+/g)?.length || 0;
+    duration.textContent = Math.max(1, Math.ceil(words / 225)) + ' min read';
+    language.hidden = !article.translated;
+    language.textContent = article.translated ? 'English · AI translation' : '';
+    if (preview) preview.textContent = 'Public preview · ' + words + ' words';
+  }
+
+  // Keep the mounted links, images and controls. Rebuilding the view here
+  // can send new image requests to the site every time a language changes.
+  function replaceLanguage(article) {
+    const nodes = root => {
+      root.normalize();
+      const list = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+        acceptNode: node => node === view.header ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      });
+      while (walker.nextNode()) list.push(walker.currentNode);
+      return list;
+    };
+    const mounted = nodes(view.story);
+    const incoming = nodes(articleFragment(article));
+    if (mounted.length !== incoming.length || mounted.some((node,i) => node.nodeName !== incoming[i].nodeName)) {
+      throw new Error('Reader text changed. Reopen AI Reader and try again.');
+    }
+    mounted.forEach((node,i) => {
+      if (node.nodeType === Node.TEXT_NODE) node.data = incoming[i].data;
+      else for (const key of ['lang','dir']) {
+        const value = incoming[i].getAttribute(key);
+        if (value === null) node.removeAttribute(key);
+        else node.setAttribute(key,value);
+      }
+    });
+    setStoryHeader(article);
+  }
+
+  function mount(article, settings, onHighlight, onAsk, onBlocked, onTranslate) {
     if (!article) return;
     unmount();
     const host = document.createElement('div');
@@ -473,8 +685,6 @@
     paper.tabIndex = 0;
     paper.setAttribute('aria-label', 'Reader');
     const story = add(paper, 'article');
-    story.lang = article.lang || document.documentElement.lang || '';
-    story.dir = article.dir || 'auto';
     const header = add(story, 'header');
     const headrow = add(header, 'div', 'headrow');
     const meta = add(headrow, 'div', 'meta');
@@ -483,11 +693,13 @@
     if (article.publishedTime && Number.isFinite(date.getTime())) {
       add(meta, 'time', '', date.toLocaleDateString(undefined, { dateStyle: 'medium' }));
     }
-    const words = article.textContent?.match(/\S+/g)?.length || 0;
-    add(meta, 'span', '', Math.max(1, Math.ceil(words / 225)) + ' min read');
-    let highlight, total;
-    if (onHighlight || onAsk) {
+    const duration = add(meta, 'span');
+    const language = add(meta, 'span', 'source');
+    let highlight, total, translate;
+    if (onHighlight || onAsk || onTranslate) {
       const actions = add(headrow, 'div', 'actions');
+      if (onTranslate) translate = action(actions, 'translate', 'Translate to English',
+        'M2 5h12M8 2v3M5 8c1 4 4 6 7 8M12 5c-1 6-5 10-9 12M12 21l5-12 5 12M14 17h6', onTranslate);
       if (onHighlight) {
         highlight = action(actions, 'highlight', 'Highlighter',
           'M15 3l6 6-9 9-6-6zM7 13l-4 5h6l2-2', onHighlight);
@@ -496,12 +708,17 @@
       if (onAsk) action(actions, 'ask', 'Ask AI',
         'M4 4h16v13H9l-5 4zM8 9h8M8 12h5', onAsk);
     }
-    add(header, 'h1', '', article.title);
-    if (article.byline) add(header, 'div', 'author', article.byline);
+    const headline = add(header, 'h1');
+    const author = article.byline && add(header, 'div', 'author');
+    let preview;
     if (article.preview) {
       const notice = add(header,'div','preview');
-      add(notice, 'strong', '', 'Public preview · ' + words + ' words');
-      notice.append(' — Open Ask AI to find other reporting, or return to Original for publisher access.');
+      preview = add(notice, 'strong');
+    } else if (['archive','translate','anonymous'].includes(article.full)) {
+      const label = {archive:'Archived copy', translate:'Google Translate copy',
+        anonymous:'Direct copy (publisher saw your IP)'}[article.full];
+      const notice = add(header,'div','preview');
+      add(notice, 'strong', '', 'Full article · ' + label);
     }
     const content = articleFragment(article);
     for (const img of content.querySelectorAll('img')) {
@@ -521,8 +738,9 @@
       if (target) { event.preventDefault(); target.scrollIntoView(); }
     });
 
-    view = { host, paper, highlight, total, settings: {}, fontId: null, x: scrollX, y: scrollY,
-      focus: document.activeElement };
+    view = { host, paper, story, header, headline, author, duration, language, preview, highlight, total,
+      translate, settings: {}, fontId: null, x: scrollX, y: scrollY, focus: document.activeElement };
+    setStoryHeader(article);
     setHighlighter();
     update(settings);
     document.documentElement.append(host);
@@ -540,5 +758,6 @@
     window.scrollTo({ left: x, top: y, behavior: 'instant' });
   }
 
-  globalThis.NHIReader = { capture, extract, mount, update, unmount, active, scroller, articleFragment, setHighlighter };
+  globalThis.NHIReader = { capture, extract, extractFull, extractHtml, mount, update, unmount,
+    active, scroller, articleFragment, setHighlighter, translationPlan, replaceLanguage, setTranslation };
 })();

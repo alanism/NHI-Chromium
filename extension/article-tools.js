@@ -12,7 +12,7 @@ export function displayPassages(container, highlights, onJump) {
   container.replaceChildren();
   if (!highlights?.length) {
     const empty = document.createElement('p');
-    empty.textContent = 'No distinct passages could be marked in this article.';
+    empty.textContent = 'No matching passages.';
     container.append(empty);
     return;
   }
@@ -22,7 +22,7 @@ export function displayPassages(container, highlights, onJump) {
     if (!rows.length) continue;
     if (group === 2) {
       const heading = document.createElement('h3');
-      heading.textContent = 'Possible political framing';
+      heading.textContent = 'Political framing';
       container.append(heading);
     } else {
       rows.sort((a,b)=>kinds.indexOf(a.kind) - kinds.indexOf(b.kind));

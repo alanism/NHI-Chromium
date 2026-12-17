@@ -3,8 +3,8 @@
 (() => {
   'use strict';
   const labels = {
-    insight: 'Insight', political: 'Political', social: 'Social',
-    cultural: 'Cultural', economic: 'Economic', framing: 'Framing',
+    insight: 'Insight', political: 'Political framing', social: 'Social framing',
+    cultural: 'Cultural framing', economic: 'Economic framing', framing: 'Framing',
   };
   function match(items, text) {
     if (!Array.isArray(items)) return [];
@@ -65,12 +65,11 @@
     const label = labels[kind];
     if (kind !== 'insight') {
       const tag = document.createElement('small');
-      tag.textContent = kind === 'framing' ? 'Possible framing' : label + ' framing?';
+      tag.textContent = label;
       button.append(tag);
     }
-    const description = kind === 'insight' ? label : 'Possible ' + (kind === 'framing' ? '' : label.toLowerCase() + ' ') + 'framing';
-    button.title = description + ' · “' + quote + '”';
-    button.setAttribute('aria-label',description + ' · ' + note + ' · Show passage “' + quote + '”');
+    button.title = label + ' · “' + quote + '”';
+    button.setAttribute('aria-label',label + ' · ' + note + ' · Show passage “' + quote + '”');
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 30 20');
     svg.setAttribute('aria-hidden','true');

@@ -9,7 +9,7 @@
         "adsafeprotected.com", "adsymptotic.com", "analytics.tiktok.com",
         "bat.bing.com", "bidswitch.net", "connectad.io", "contextweb.com",
         "demdex.net", "dotomi.com", "doubleverify.com", "google-analytics.com",
-        "lijit.com", "mathtag.com", "pixel.quantcount.com", "pixel.tapad.com",
+        "lijit.com", "mathtag.com", "pixel.quantcount.com",
         "quantserve.com", "rlcdn.com", "serving-sys.com", "sharethrough.com",
         "teads.tv", "tr.snapchat.com", "tremorhub.com", "yieldlab.net"
       ],
@@ -49,16 +49,26 @@
   },
   {
     "id": 105,
-    "priority": 1,
-    "action": {
-      "type": "modifyHeaders",
-      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
-      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
-    },
+    "priority": 2,
+    "action": { "type": "block" },
     "condition": {
       "requestDomains": [
         "cdn.amplitude.com", "cdn.mxpnl.com", "cdn.segment.com",
         "static.cloudflareinsights.com", "static.hotjar.com", "www.googletagmanager.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 106,
+    "priority": 2,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "ad.gt", "agkn.com", "bluekai.com", "crwdcntrl.net",
+        "exelator.com", "eyeota.net", "id5-sync.com", "intentiq.com",
+        "liadm.com", "pippio.com", "tapad.com", "uidapi.com", "zeotap.com"
       ],
       "domainType": "thirdParty",
       "excludedResourceTypes": ["main_frame"]

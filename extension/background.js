@@ -2,8 +2,10 @@ import { fonts, handwriting } from './catalogue.js';
 import { runAgent } from './agents.js';
 import { showMode, openPanel, switchMode } from './toolbar.js';
 import { restorePrivacy } from './privacy.js';
+import { fetchCopy } from './fulltext.js';
 
 const pending = new Map();
+const fetchingFulltext = new Set();
 const standalone = Boolean(chrome.runtime.getManifest().chrome_url_overrides?.newtab);
 const hostError = standalone
   ? 'NHI disconnected. Close this browser and restart it with nhi-chromium.'
@@ -81,12 +83,30 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     }
     return true;
   }
+  // A gated top-level page may request a credential-free full-text copy.
+  // The background worker is the only place with cross-origin fetch access.
+  if (msg.type === 'fulltext' && sender.tab && sender.frameId === 0 && /^https?:/.test(sender.url)) {
+    let allowed = ['archive','translate','anonymous'].includes(msg.route);
+    try { allowed = allowed && new URL(msg.url).host === new URL(sender.url).host; }
+    catch { allowed = false; }
+    if (!allowed) return reply({error:'No copy available.'});
+    // Key by document and route so a slow fetch on one page cannot block the
+    // next page or the fallback route after navigation.
+    const key = [sender.tab.id, sender.documentId ?? sender.url, msg.route].join('\n');
+    if (fetchingFulltext.has(key)) return reply({error:'No copy available.'});
+    fetchingFulltext.add(key);
+    fetchCopy(msg.route, msg.url).then(copy =>
+      reply(copy ? {source:copy.source, html:copy.html} : {error:'No copy available.'}))
+      .catch(() => reply({error:'No copy available.'}))
+      .finally(() => fetchingFulltext.delete(key));
+    return true;
+  }
   if (sender.url !== chrome.runtime.getURL('panel.html')) return;
   if (msg.type === 'cancel') {
     if (pending.has(msg.id)) channel?.postMessage(msg);
     return;
   }
-  if (!['status','configure','ask','highlight','coverage'].includes(msg.type)) return;
+  if (!['status','configure','ask','highlight','coverage','translate'].includes(msg.type)) return;
   const id = msg.id || crypto.randomUUID();
   if (pending.has(id)) return;
   try {
