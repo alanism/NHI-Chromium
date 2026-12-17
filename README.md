@@ -2,6 +2,21 @@
 
 Read articles in IBM Plex, ask AI questions about the whole page in a side panel, highlight evidence and export a story with your notes as Markdown or HTML. Reader switches on automatically for articles and leaves shopping, discussion threads and web apps interactive.
 
+## See NHI Reader in 60 seconds
+
+Watch ads disappear in Reader view, follow color-coded highlights, and see how AI analysis adds handwritten notes in the margins. The tour ends with a Vietnamese article translated into English.
+
+<a href="https://cdn.jsdelivr.net/gh/alanism/NHI-Chromium@fcc69bb/docs/demo/NHI-Reader-16x9.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/cover.jpg">
+    <img src="docs/demo/reader-demo.webp" alt="Play the NHI Reader demo with sound. The tour shows Reader view, highlights, AI analysis, margin notes and translation.">
+  </picture>
+</a>
+
+**Watch with sound** · [Landscape (16:9)](https://cdn.jsdelivr.net/gh/alanism/NHI-Chromium@fcc69bb/docs/demo/NHI-Reader-16x9.mp4) · [Vertical (9:16)](https://cdn.jsdelivr.net/gh/alanism/NHI-Chromium@fcc69bb/docs/demo/NHI-Reader-9x16.mp4)
+
+The tour shows **v0.12.1**. To try all the features shown, [install from source](#choose-how-to-run-it).
+
 **[Download NHI Reader](https://github.com/alanism/NHI-Chromium/releases/latest)** · [Installation and removal](INSTALL.md) · [Instructions for Codex](AGENTS.md)
 
 ## Give this to Codex
