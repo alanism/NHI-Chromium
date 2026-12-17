@@ -23,7 +23,7 @@ function pack(temp) {
   if (missing.length) throw new Error('Missing release inputs in HEAD. Commit these files first: ' + missing.join(', '));
   if (git('status', '--porcelain')) throw new Error('Commit or set aside local changes before packaging HEAD.');
   const assets = tracked.filter(file =>
-    /^extension\/(?:[\w-]+\.(?:js|css|html)|ads\.json|logo\.svg|icons\/\d+\.png)$/.test(file));
+    /^extension\/(?:[\w-]+\.(?:js|css|html)|(?:ads|privacy)\.json|logo\.svg|icons\/\d+\.png)$/.test(file));
   const tar = join(temp, 'source.tar');
   execFileSync('git', ['archive', '--format=tar', '-o', tar, 'HEAD', '--', ...inputs, ...assets]);
   const source = join(temp, 'source');

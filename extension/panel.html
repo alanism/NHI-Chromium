@@ -48,6 +48,31 @@
     </div>
   </header>
   <div id="messages">
+    <section id="coverage" aria-label="Other reporting" hidden>
+      <div id="access-notice">
+        <strong id="access-label"></strong>
+        <p id="access-detail"></p>
+      </div>
+      <details id="coverage-details">
+        <summary>Find other reporting</summary>
+        <form id="coverage-form">
+          <label for="coverage-topic">Search topic</label>
+          <div class="row">
+            <input id="coverage-topic" type="search" placeholder="Enter a name or event" maxlength="240" required autocomplete="off">
+            <button id="coverage-search" class="primary" type="submit">Search</button>
+          </div>
+          <p>Search sends only these words to Bing News.</p>
+        </form>
+        <p id="coverage-status" role="status"></p>
+        <div id="coverage-results" hidden>
+          <button id="coverage-brief" type="button"></button>
+          <p id="coverage-terms">Sends the topic and public results below to your model. AI charges may apply.</p>
+          <div id="coverage-points"></div>
+          <h2>Other sources</h2>
+          <ol id="coverage-list"></ol>
+        </div>
+      </details>
+    </section>
     <div id="highlight-progress" role="status" hidden>Finding key passages…</div>
     <section id="highlights" hidden>
       <div class="row">
@@ -66,7 +91,7 @@
         <label for="focus">Use case</label><select id="focus"></select>
         <p id="format"></p>
       </div>
-      <button id="analyze" class="primary"><i data-icon="spark"></i>Analyze page</button>
+      <button id="analyze" class="primary"><i data-icon="spark"></i><span>Analyze page</span></button>
       <p id="note-hint">Highlights passages in AI Reader and adds handwritten margin notes.</p>
     </section>
     <section id="chat" aria-live="polite"></section>
@@ -125,6 +150,12 @@
     <p role="status" id="notice"></p>
   </section>
   <section>
+    <h2>Ad privacy</h2>
+    <label class="row" for="extra-privacy">Block extra ads and trackers <input id="extra-privacy" type="checkbox" disabled aria-describedby="privacy-detail privacy-status"></label>
+    <p id="privacy-detail">Blocks known third-party trackers and strips cookies from selected tag services in both views. If a page breaks, turn this off and reload. Basic ad blocking stays on.</p>
+    <p id="privacy-status" role="status"></p>
+  </section>
+  <section>
     <h2>Automatic Reader</h2>
     <label class="row" for="auto">Detect articles on unlisted sites <input id="auto" type="checkbox"></label>
     <p>The Sites tab starts with 100 publisher domains. Reader opens articles it can identify on your device. Homepages, sections and sites marked Original keep their layout.</p>
@@ -135,6 +166,7 @@
   <section>
     <h2>Page access</h2>
     <p>Ask AI sends the loaded page text and recent chat to its model for questions and presets. Each model gets its own conversation history. Highlighter sends only the article text to its model. Both include the title and URL without query or fragment. The reader skips form fields, hidden text and other tabs.</p>
+    <p>On a detected preview, only the visible excerpt is used as page text. Find other reporting sends your search terms to Bing News when you click Search. Summarize sends the topic, headlines, outlets, dates and public excerpts to the selected Ask AI model.</p>
     <p>Political highlights flag possible framing in specific wording. Select a passage to review it in context.</p>
     <p>Export saves the article, highlights and completed answers locally.</p>
     <p>Chat stays in this panel until you close it or leave the page.</p>

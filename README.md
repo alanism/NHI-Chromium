@@ -79,15 +79,33 @@ NHI normally has 1.2 seconds from HTML parsing to open Reader. An API check has 
 
 A site may still ask for your privacy preferences. On NPR, Reader can prepare the story beneath the site's OneTrust prompt. You keep control of the privacy choice. Other blocking dialogs keep the page in Original. The toolbar button and **Alt+Shift+R** let you open Reader manually, including a text-only copy if extraction fails.
 
+## Reading a public preview
+
+When NHI detects a publisher access prompt it leaves the page in Original. Use **Alt+Shift+A** to open Ask AI. **Read preview** shows the readable opening paragraphs and their word count. On a detected preview, questions, analysis, highlights, margin notes and exports use only those paragraphs as the article. If you have access, sign in on the publisher's page and reload the article. NHI does not unlock subscriptions, retrieve subscriber text from metadata or complete verification checks.
+
+When the preview is short or missing, use **Find other reporting**. This also works on media pages without a transcript.
+
+1. Review or edit the topic. If NHI can't see a headline, type a name, place or event. **Search** sends those terms to Bing News without browser credentials, page address or chat. For long headlines NHI suggests eight keywords. You can edit the suggestion before sending it. No AI key is needed.
+2. Read the public excerpts and follow the links to check the sources. NHI looks for up to five results from other outlets. They can cover different events, be incomplete or require subscriptions themselves.
+3. Optionally select **Summarize** to send the topic, headlines, source names, dates and excerpts to your selected Ask AI provider. AI charges may apply. Select a numbered citation to inspect its excerpt in the panel. Open the headline to visit the source. Check the references before relying on a claim. The model can return no points when the evidence is insufficient.
+
+The search and the summary each require a click. **Export** keeps other reporting and its citations separate from the original preview in Markdown or HTML. If no preview is available you can still export the reporting by itself. Export before leaving the tab, since the panel clears results when you switch pages.
+
 ## Reading and typography
 
 Reader mode starts on article-like HTML pages. It uses Mozilla Readability on a copy, sanitizes the result with DOMPurify and shows the article in an isolated reading view. The original site stays loaded. Links, images, code blocks and tables are supported. The panel uses the [Chromium side panel](https://developer.chrome.com/docs/extensions/reference/api/sidePanel), which opens on the right by default in left-to-right profiles.
 
 Reader checks the visible article for subtitles, editorial introductions and corrections that Readability can omit. It restores missing passages as plain text in the same article used by Highlighter and both exports. This check runs locally during extraction. Subscription widgets are excluded. The check can’t recover text a publisher hasn’t made available.
 
-A local [rule set](extension/ads.json) blocks requests to common third-party advertising domains. Cosmetic filters also hide familiar ad slots. These rules cannot remove every ad or distinguish all sponsored content. On interactive sites, feeds, short pages or very large documents (over 30,000 elements), the original layout usually remains available. If a site changes its address without replacing the text, reload the tab to clear a pending navigation.
+On interactive sites, feeds, short pages or very large documents (over 30,000 elements), the original layout usually remains available. If a site changes its address without replacing the text, reload the tab to clear a pending navigation.
 
 [IBM Plex](https://www.ibm.com/plex/) Sans is the default. Plex Serif and Mono are bundled too. The release ZIP includes these three families and [Caveat](https://fonts.google.com/specimen/Caveat) Medium for margin notes. All fonts load locally. Unless you pass `--plex-only`, the local source build scans `~/Projects/fonts` for local OTF, TTF, WOFF and WOFF2 files. It skips hidden directories, baseline comparisons, symbolic links and files larger than 12 MiB, and merges matching full face names. Run `npm run install:extension` for the regular browser or `npm run build` for the standalone app and restart after changing fonts. Set `NHI_FONT_DIR` during build to select a different collection. Keep generated `dist/` and `dist-extension/` directories private when they contain licensed fonts.
+
+## Ad privacy
+
+**Settings → Ad privacy → Block extra ads and trackers** starts on. In Original and AI Reader, the [base rules](extension/ads.json) block 25 third-party ad domains. The [extra rules](extension/privacy.json) block 27 more domains and three specific pixel or advertising paths on shared services. They also strip outgoing Cookie and incoming Set-Cookie headers for six third-party tag hosts. If a site breaks, turn off extra protection and reload the site. Basic ad blocking stays on.
+
+Chromium applies these [network rules](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest) locally. NHI leaves your existing cookies, sign-in sessions and consent choices in place. It does not inspect the cookie database. These rules do not stop all first-party tracking, scripts that set their own storage, fingerprinting or sponsored content. See the [engineering council review and test plan](docs/reading-access.md).
 
 ## Margin notes
 
@@ -99,7 +117,7 @@ Notes alternate between the margins in AI Reader. On narrow screens they follow 
 
 ## Highlighter and export
 
-**Highlighter** asks its own model (DeepSeek Flash by default) for up to 24 short passages from the reader text. If the page has no extracted article, it uses a text-only copy of the loaded page. Only excerpts found exactly once after normalizing whitespace can appear. The reader skips ambiguous matches and avoids overlapping marks.
+**Highlighter** asks its own model (DeepSeek Flash by default) for up to 24 short passages from the reader text. If an unrestricted page has no extracted article, it uses a text-only copy of the loaded page. Only excerpts found exactly once after normalizing whitespace can appear. The reader skips ambiguous matches and avoids overlapping marks.
 
 | Color | Meaning |
 | --- | --- |
@@ -148,7 +166,7 @@ Switching models does not resubmit the article or repeat a paid request. Existin
 
 The [native messaging host](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) sends each key only to the configured service’s fixed endpoint. Enter a separate key for each service. The host rejects a key already configured for a different provider. No automatic failover occurs. The browser sends page text only when you ask a question, request analysis or run Highlighter. Automatic article checks share the structural signals described above. NHI does not use this content for ads or marketing.
 
-Highlighter sends the article title, cleaned URL and reader text without your chat or preset. For questions and page analysis, the source includes the current page title, URL stripped of credentials, query and fragment, and rendered text from the entire loaded document, even beyond the article or viewport. The host also sends your question and up to ten prior messages. Open shadow trees, accessible same-origin frames and image alt text are supported. Form values and editable areas are excluded. Visible private text on signed-in pages can still be sent. Cross-origin frames, unloaded material, pixels, PDFs and browser-internal pages are outside this capture. A source over 1.5 MB of UTF-8 JSON fails locally with an explicit error. Model context limits can also apply.
+Highlighter sends the article title, cleaned URL and reader text without your chat or preset. For questions and analysis on unrestricted pages, the source includes the current page title, URL stripped of credentials, query and fragment, and rendered text from the entire loaded document, even beyond the article or viewport. The host also sends your question and up to ten prior messages. Open shadow trees, accessible same-origin frames and image alt text are supported. Form values and editable areas are excluded. Visible private text on signed-in pages can still be sent. Cross-origin frames, unloaded material, pixels, PDFs and browser-internal pages are outside this capture. A source over 1.5 MB of UTF-8 JSON fails locally with an explicit error. Model context limits can also apply.
 
 ## Agent access
 
@@ -156,7 +174,7 @@ In the standalone app, Omarchy scripts, Hermes, Codex and other shell-capable ag
 
 ## Build and test
 
-For the standalone app, launch **NHI Chromium** from the Omarchy app menu after installation, or run `nhi-chromium`. The local workflow uses Omarchy Chromium, Node.js 22 or newer, npm, Bash and Fontconfig. Saving keys requires `/usr/bin/systemd-creds` with `--user` and `--refuse-null` support. The tests use the installed Chromium at `/usr/lib/chromium/chromium` and isolated temporary profiles. The [restart test](tests/key-restart.test.mjs) uses real systemd encryption and a dummy key when the host supports it.
+For the standalone app, launch **NHI Chromium** from the Omarchy app menu after installation, or run `nhi-chromium`. The local workflow uses Omarchy Chromium, Node.js 22 or newer, npm, Bash and Fontconfig. Saving keys requires `/usr/bin/systemd-creds` with `--user` and `--refuse-null` support. The ad privacy test uses OpenSSL to create a temporary local certificate. The tests use the installed Chromium at `/usr/lib/chromium/chromium` and isolated temporary profiles. The [restart test](tests/key-restart.test.mjs) uses real systemd encryption and a dummy key when the host supports it.
 
 ```sh
 npm ci --ignore-scripts

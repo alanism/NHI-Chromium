@@ -38,6 +38,11 @@ globalThis.fetch = async (url, options) => {
     : deepseek ? options.headers.Authorization === 'Bearer sk-deepseek-offline'
     : url === 'https://api.openai.com/v1/responses' && options.headers.Authorization === 'Bearer sk-offline';
   if (!valid || options.method !== 'POST') throw new Error('Wrong endpoint, method or key');
+  if (body.text?.format?.name === 'coverage_brief') {
+    if (/nurses who cross|Beyond the access boundary|private=|daily.test/.test(options.body)) throw new Error('Unexpected source data');
+    const points = [{text:'Both outlets report that Friday departures will run until midnight.',sources:[1,2]}];
+    return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({points})}]}]});
+  }
   appendFileSync(${JSON.stringify(join(dir,'requests'))},options.body+'\\n');
   if (anthropic) return Response.json({stop_reason:'end_turn', content:[{type:'text',text:'Claude isolated answer.'}]});
   if (body.text?.format?.name === 'article_highlights') {
@@ -143,6 +148,17 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await reason('On-device check · Article detected');
   assert.equal(await worker.evaluate(async()=> (await chrome.sidePanel.getLayout()).side),'right');
   assert.equal(await worker.evaluate(async()=> (await chrome.action.getUserSettings()).isOnToolbar),true);
+  await click('[data-view=settings]');
+  await until('!!document.querySelector("#extra-privacy:enabled:checked")');
+  const rules = () => worker.evaluate(async ()=>(await chrome.declarativeNetRequest.getEnabledRulesets()).sort());
+  await click('#extra-privacy');
+  await until('!!document.querySelector("#extra-privacy:enabled:not(:checked)")');
+  assert.deepEqual(await rules(),['ads']);
+  assert.equal(await worker.evaluate(async()=>(await chrome.storage.local.get("extraPrivacy")).extraPrivacy),false);
+  await click('#extra-privacy');
+  await until('!!document.querySelector("#extra-privacy:enabled:checked")');
+  assert.deepEqual(await rules(),['ads','privacy']);
+  await click('[data-view=ask]');
   const toggleTitle = () => worker.evaluate(async () => chrome.action.getTitle({tabId:(await chrome.tabs.query({active:true}))[0].id}));
   assert.match(await toggleTitle(),/AI Reader · Switch to Original/);
   await click('[data-view=fonts]');
@@ -314,6 +330,79 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await page.goto('https://fieldnotes.test/blog/preview');
   await reason('Access prompt · Keep Original');
   assert.equal(await run('document.querySelector("#scope").textContent'),'Available text only');
+  // Test a limited article and a challenge in the real side panel. Replace
+  // only the RSS transport and the native provider's outbound fetch.
+  await run(`window.searches = [];
+    window.fetch = async (url, options) => {
+      window.searches.push(String(url));
+      return new Response('<rss><channel>' +
+        '<item><title>River ferries add late service</title><link>https://daily.test/service</link>' +
+        '<source>Harbor Daily</source><pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>' +
+        '<description>River ferries will run until midnight on Fridays.</description></item>' +
+        '<item><title>New Friday hours for river ferries</title><link>https://local.test/boats</link>' +
+        '<source>City Dispatch</source><description>The last boat will leave at midnight.</description></item>' +
+        '</channel></rss>');
+    }; true`);
+  await page.route('https://fieldnotes.test/blog/ferries**',r=>r.fulfill({contentType:'text/html',body:
+    '<title>River ferries</title><article><h1>River ferries</h1>' +
+    '<p>The harbor authority will extend its evening service for the first time in a decade. The pilot starts this Friday.</p>' +
+    '<p>For the nurses who cross the river after a late shift, a boat home could save an hour on the road.</p>' +
+    '<div class="paywall">Subscribe to keep reading</div><p>Beyond the access boundary.</p></article>'}));
+  await page.goto('https://fieldnotes.test/blog/ferries?private=123');
+  await until('document.querySelector("#coverage-topic").value==="River ferries"');
+  assert.deepEqual(await run('window.searches'),[]);
+  assert.match(await run('document.querySelector("#access-label").textContent'),/Public preview · [1-9]\d* words/);
+  await click('#reader');
+  await page.waitForSelector('#nhi-reader');
+  assert.ok((await readerNodes(cdp)).some(node=>node.attrs.class === 'preview'));
+  const capture = () => worker.evaluate(async()=>chrome.tabs.sendMessage(
+    (await chrome.tabs.query({active:true}))[0].id,{type:'capture'}));
+  const available = await capture();
+  assert.equal(available.preview,true);
+  assert.match(available.text,/nurses who cross the river/);
+  assert.doesNotMatch(available.text,/Subscribe|Beyond the access boundary/);
+  await click('#coverage-search');
+  await until('document.querySelectorAll("#coverage-list a").length === 2');
+  assert.deepEqual(await run('window.searches'),['https://www.bing.com/news/search?q=River+ferries&format=rss']);
+  assert.equal(await run('document.querySelector("#coverage-brief").hidden'),false);
+  await click('#coverage-brief');
+  await until('document.querySelectorAll("#coverage-points button").length === 2');
+  await click('#coverage-points button:last-child');
+  assert.equal(await run('document.activeElement.id'),'coverage-source-2');
+  assert.match(await run('document.activeElement.innerText'),/City Dispatch · local.test/);
+  assert.equal(await run('document.querySelector("#coverage-list a").href'),'https://daily.test/service');
+  assert.equal(await run('window.searches.length'),1);
+  assert.equal(await run('document.querySelector("#coverage-brief").hidden'),true);
+  const preview = await download('md','River-ferries');
+  assert.match(preview,/Public preview/);
+  assert.match(preview,/nurses who cross/);
+  assert.match(preview,/Both outlets report/);
+  assert.doesNotMatch(preview,/Subscribe|Beyond the access boundary|private=123/);
+  await click('#original');
+  await page.waitForSelector('#nhi-reader',{state:'detached'});
+  // A login may replace a preview without navigating. Never silently broaden
+  // a preview action into a full-page request.
+  await until('document.querySelector("#original").ariaPressed === "true"');
+  await page.evaluate(()=>document.querySelector('.paywall').remove());
+  await click('#analyze');
+  await until('document.querySelector("#error").textContent.includes("Available text changed")');
+  assert.equal((await sentRequests()).length,3);
+  assert.equal(await run('document.querySelector("#coverage").hidden'),true);
+  await page.route('https://fieldnotes.test/blog/locked',r=>r.fulfill({status:403,contentType:'text/html',
+    body:'<title>Access denied</title><h1>Verify that you are human</h1><p>Challenge text</p>'}));
+  await page.goto('https://fieldnotes.test/blog/locked');
+  await until('document.querySelector("#access-label").textContent==="No readable preview"');
+  assert.equal((await capture()).text,'');
+  assert.equal(await run('document.querySelector("#coverage-topic").value'),'');
+  assert.equal(await run('document.querySelector("#coverage-list").childElementCount'),0);
+  assert.equal(await run('document.querySelector("#export").disabled'),true);
+  await set('#coverage-topic','River ferries');
+  await click('#coverage-search');
+  await until('!document.querySelector("#export").disabled');
+  const other = await download('html','River-ferries');
+  assert.match(other,/Harbor Daily/);
+  assert.doesNotMatch(other,/Challenge text|human|nurses who cross|Both outlets report/);
+  await run('delete window.fetch');
   await page.route('https://fieldnotes.test/next', r=>r.fulfill({contentType:'text/html',body:
     '<title>Field log</title><p>Maya Tran observed 37 seedlings.</p>' +
     '<input value="private"><div hidden>hidden text</div><div class="ad-slot">advertisement</div>'}));

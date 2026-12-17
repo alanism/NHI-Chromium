@@ -37,10 +37,36 @@
   const extract = () => reader.extract(rule?.mode === 'reader');
   const state = () => ({active:reader.active(), available:Boolean(article), url:page, docId, pending:waiting,
     reason:reason ?? (rule?.mode === 'original' ? 'original' : automatic() ? 'ineligible' : 'disabled'), probability});
-  const panelState = () => ({
-    ...state(), intent, highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active(),
-    noteCount:notes?.items.length ?? 0, notesShown:!!notes?.visible && reader.active()
-  });
+  // A manual request may read a public preview while automatic Reader stays
+  // off. A gate without readable prose must never fall back to page capture.
+  function restriction() {
+    if (waiting) return null;
+    if (reader.active() && article?.preview) return {article,topic:article.title};
+    return globalThis.NHIPreview?.read() ?? null;
+  }
+  function readableArticle(limited = restriction()) {
+    if (limited) return limited.article;
+    return reader.active() ? article : (extract() || plainArticle());
+  }
+  function accessInfo(limited) {
+    return limited && {topic:limited.topic,
+      words:limited.article?.textContent.match(/\S+/gu)?.length || 0};
+  }
+  let lastScope;
+  function panelState(limited = restriction()) {
+    const access = accessInfo(limited);
+    const scope = JSON.stringify(access);
+    if (lastScope !== undefined && lastScope !== scope && !reader.active()) {
+      marks = notes = null;
+      article = null;
+      busy();
+    }
+    lastScope = scope;
+    return {
+      ...state(), access, intent, highlights:marks?.items ?? null, shown:!!marks?.visible && reader.active(),
+      noteCount:notes?.items.length ?? 0, notesShown:!!notes?.visible && reader.active()
+    };
+  }
   const notify = () => {
     if (chrome.runtime.id) chrome.runtime.sendMessage({type:'reader-state', ...state()}).catch(()=>{});
   };
@@ -80,7 +106,7 @@
   }
   function mount() {
     reader.mount(article, settings, inlineHighlight, ask, () => {
-      if (override === undefined) toggle(false,'access');
+      if (override === undefined || (!article.preview && restriction())) toggle(false,'access');
     });
   }
   function draw() {
@@ -111,7 +137,14 @@
     evaluated = true;
     reason = cause;
     probability = undefined;
-    if (enabled && !reader.active() && ready()) article = prepared || extract() || plainArticle();
+    if (enabled && !reader.active() && ready()) {
+      const limited = prepared ? null : restriction();
+      article = prepared || readableArticle(limited);
+      if (limited && !article) {
+        enabled = false;
+        reason = 'access';
+      }
+    }
     if (!enabled) busy();
     override = enabled;
     draw();
@@ -135,6 +168,7 @@
   function documentAction(message) {
     if (message.docId !== docId || message.url !== page) throw new Error('Page changed. Please try again.');
     const {action} = message;
+    if (action === 'check-source') return panelState();
     if (action === 'claim') {
       const claimed = !!intent && message.token === intent;
       if (claimed) busy();
@@ -163,7 +197,11 @@
       return panelState();
     }
     if (!ready()) throw new Error('Waiting for new page text. Try again after the page loads.');
-    const current = reader.active() ? article : (extract() || plainArticle());
+    const limited = restriction();
+    if ('expectedAccess' in message && JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
+      return {...panelState(limited),scopeChanged:true};
+    }
+    const current = readableArticle(limited);
     const snapshot = annotations.snapshot(current);
     if (!snapshot?.text?.trim()) throw new Error('There is no article text to process.');
     if (notes && notes.text !== snapshot.text) {
@@ -178,7 +216,7 @@
     }
     if (action === 'snapshot') {
       if (message.requestId) busy(message.requestId);
-      return {...panelState(), article:{...snapshot, url:page}, model:marks?.model, notes:notes?.items};
+      return {...panelState(limited), article:{...snapshot, url:page, preview:!!current.preview}, model:marks?.model, notes:notes?.items};
     }
     if (action === 'annotate') {
       if (message.text !== snapshot.text) throw new Error('The article changed. Analyze the current page for margin notes.');
@@ -368,7 +406,7 @@
     navigation();
     if (!reader.active() && ready()) {
       if (override === true && !article) {
-        article = extract() || plainArticle();
+        article = readableArticle();
         draw();
       } else if (!evaluated && maySwitch()) {
         checkArticle().catch(()=>{ evaluated = true; explain('unavailable'); });
@@ -378,10 +416,17 @@
   chrome.runtime.onMessage.addListener((message, _, reply) => {
     navigation();
     switch (message.type) {
-      case 'capture':
-        if (ready()) reply({...reader.capture(), docId});
-        else reply({...state(), title:document.title, text:''});
+      case 'capture': {
+        if (!ready()) return reply({...state(), title:document.title, text:''});
+        const limited = restriction();
+        if ('expectedAccess' in message && JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
+          return reply({...panelState(limited),scopeChanged:true});
+        }
+        if (!limited) reply({...reader.capture(), docId});
+        else reply({docId,url:page,title:limited.topic,preview:true,
+          text:annotations.snapshot(limited.article)?.text || ''});
         break;
+      }
       case 'status': reply(panelState()); break;
       case 'article':
         try { reply(documentAction(message)); }

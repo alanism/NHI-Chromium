@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NHI Reader",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "minimum_chrome_version": "127",
   "description": "Switch between Original and AI Reader, highlight passages and ask OpenAI, Claude, Meta or DeepSeek about your page.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvy8vZFWdnrcfVNJhRg92VJor33b8PKi96vzyw33tlFVUsDZqNds9O5IVJEMXFNvJCvJiJHZwZs63cPgQ3Q9xCqKAAOq2MwNaEfvp3sia04R7fqdTxWVesHXurR1jDoD5DwTCIrnyFrGznID5pc72Xfwj4KYPGZ4z9kZOfRVYK86yNAELljPNyUpKB9lOlmXz3D84O7rBApgQbgKc4iIJnIARIpcH0/YEOLCtAX/ATMwFDORlnmIgRkKG4FGsDB0Xc9B2n+pb+0ndmjd3iuTgZ1nTKt2LMOmKtcDdiLeZ9PWGZmScT1GQIUOEGP96KBBglZhemkNQjLSfVrxcI20UOQIDAQAB",
@@ -63,6 +63,11 @@
         "id": "ads",
         "enabled": true,
         "path": "ads.json"
+      },
+      {
+        "id": "privacy",
+        "enabled": true,
+        "path": "privacy.json"
       }
     ]
   },
@@ -79,6 +84,7 @@
         "vendor/purify.min.js",
         "fonts.js",
         "reader.js",
+        "preview.js",
         "marks.js",
         "annotations.js",
         "margins.js",

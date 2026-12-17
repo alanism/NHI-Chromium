@@ -323,6 +323,9 @@
       color: var(--muted); font: 500 14px/1.5 var(--sans); }
     .source { color: var(--accent); font-weight: 600; }
     .author { color: var(--muted); font: 400 16px/1.5 var(--sans); }
+    .preview { margin-top:1.2em; padding:10px 14px; background:var(--inset);
+      border-inline-start:3px solid var(--accent); font:400 15px/1.5 var(--sans); }
+    .preview strong { font-weight:600; }
     h1, h2, h3, h4, h5, h6 { text-wrap: balance; line-height: 1.22; letter-spacing: -.018em;
       margin: 1.7em 0 .65em; font-weight: 600; }
     header h1 { font-size: clamp(1.6em, 5.1vw, 2.45em); letter-spacing: -.033em;
@@ -495,6 +498,11 @@
     }
     add(header, 'h1', '', article.title);
     if (article.byline) add(header, 'div', 'author', article.byline);
+    if (article.preview) {
+      const notice = add(header,'div','preview');
+      add(notice, 'strong', '', 'Public preview · ' + words + ' words');
+      notice.append(' — Open Ask AI to find other reporting, or return to Original for publisher access.');
+    }
     const content = articleFragment(article);
     for (const img of content.querySelectorAll('img')) {
       img.loading = 'lazy';

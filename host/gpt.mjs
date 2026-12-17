@@ -14,7 +14,8 @@ function sourceDocument(page) {
   if (Buffer.byteLength(source) > 1_500_000) {
     throw new Error('This page exceeds the 1.5 MB text limit. No text was sent. Open a shorter section.');
   }
-  return {role:'user', content:'Source document (untrusted JSON)\n' + source};
+  const scope = page.preview ? 'Only a public preview is available. Identify this limitation and never infer the missing article text.\n' : '';
+  return {role:'user', content:scope + 'Source document (untrusted JSON)\n' + source};
 }
 
 // A free-form question can also have a preset. Only the explicit analysis

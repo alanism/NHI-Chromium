@@ -1,0 +1,67 @@
+[
+  {
+    "id": 101,
+    "priority": 2,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "adform.net", "adroll.com", "ads.linkedin.com", "ads.pinterest.com",
+        "adsafeprotected.com", "adsymptotic.com", "analytics.tiktok.com",
+        "bat.bing.com", "bidswitch.net", "connectad.io", "contextweb.com",
+        "demdex.net", "dotomi.com", "doubleverify.com", "google-analytics.com",
+        "lijit.com", "mathtag.com", "pixel.quantcount.com", "pixel.tapad.com",
+        "quantserve.com", "rlcdn.com", "serving-sys.com", "sharethrough.com",
+        "teads.tv", "tr.snapchat.com", "tremorhub.com", "yieldlab.net"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 102,
+    "priority": 2,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||facebook.com/tr^",
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 103,
+    "priority": 2,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||connect.facebook.net/*/fbevents.js^",
+      "domainType": "thirdParty",
+      "resourceTypes": ["script"]
+    }
+  },
+  {
+    "id": 104,
+    "priority": 2,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||google.com/pagead/",
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 105,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "requestDomains": [
+        "cdn.amplitude.com", "cdn.mxpnl.com", "cdn.segment.com",
+        "static.cloudflareinsights.com", "static.hotjar.com", "www.googletagmanager.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  }
+]

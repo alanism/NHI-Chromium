@@ -71,12 +71,13 @@
       !el.closest('nav,footer,aside') && isVisible(el);
     return (root.matches(promptElements) && matches(root)) || [...root.querySelectorAll(promptElements)].some(matches);
   }
-  function accessBlocked(schema = schemaInfo()) {
+  function accessBlocked(schema = schemaInfo(), {preview=false} = {}) {
     if (!document.body) return false;
     if (schema.restricted) return true;
     if (/^(?:just a moment|(?:your )?access (?:to this page )?(?:has been )?(?:blocked|denied)|human verification|verify (?:you|that)|security check)\b/i.test(document.title)) return true;
     if (visible(document.body, gates).some(el =>
-      el.matches('iframe,input,#challenge-running,#challenge-stage') ||
+      el.matches('iframe,#challenge-running,#challenge-stage') ||
+      (el.matches('input') && (!preview || el.closest('article,[role="dialog"],dialog,[aria-modal="true"]'))) ||
       (el.textContent.trim() && !el.querySelector('article') &&
        (el.textContent.length < 2400 || accessText(el.innerText))))) return true;
     if (visible(document.body,'[aria-modal="true"],dialog[open]').some(el =>
@@ -151,6 +152,7 @@
   // a news story is different from the page itself being a Product.
   function schemaInfo() {
     const types = new Set();
+    const paidRegions = [];
     let restricted = false;
     const paid = item => item?.isAccessibleForFree === false ||
       (typeof item?.isAccessibleForFree === 'string' && /^false$/i.test(item.isAccessibleForFree));
@@ -159,7 +161,10 @@
       // the signed-out preview. Respect the publisher's access declaration.
       const parts = [obj?.hasPart].flat().filter(paid);
       if ((paid(obj) || parts.length) &&
-          !(parts.length === 1 && completeRegion(parts[0].cssSelector, obj.wordCount))) restricted = true;
+          !(parts.length === 1 && completeRegion(parts[0].cssSelector, obj.wordCount))) {
+        restricted = true;
+        for (const part of parts) paidRegions.push(part.cssSelector);
+      }
       for (const type of [obj?.['@type']].flat()) {
         if (typeof type === 'string') types.add(type.split('/').pop().toLowerCase());
       }
@@ -174,7 +179,7 @@
         }
       } catch { /* Ignore invalid publisher markup. */ }
     }
-    return {types, restricted};
+    return {types, restricted, paidRegions};
   }
 
   // A preferred publisher can have shorter stories. It cannot bypass the
@@ -280,5 +285,6 @@
   }
 
   globalThis.NHIDetection = Object.freeze({candidate, untouched, dialogState, paperZ, gates, hasPrompt,
+    accessBlocked, accessText, schemaInfo,
     reset:() => { interrupted = false; }});
 })();

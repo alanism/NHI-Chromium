@@ -36,6 +36,10 @@ export async function switchMode(tab) {
   if (!/^https?:/.test(tab.url)) return openPanel(tab);
   const state = await chrome.tabs.sendMessage(tab.id,{type:'reader'},{frameId:0}).catch(()=>null);
   if (!state) return;
+  if (!state.active && !state.available && state.reason === 'access') {
+    if (await openPanel(tab)) return;
+    return chrome.action.setTitle({tabId:tab.id,title:'Find other reporting in Ask AI (Alt+Shift+A)'}).catch(()=>{});
+  }
   await showMode(tab.id,state.active).catch(()=>{});
   if (!state.active && !state.available) {
     const title = state.pending ? 'Waiting for the next page to load' : 'No readable page text found';

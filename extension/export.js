@@ -23,6 +23,65 @@ function sourceURL(value) {
   return '';
 }
 
+function otherReporting(report) {
+  const topic = line(report?.topic);
+  if (!topic || !Array.isArray(report.items)) return;
+  const items = [], ids = new Map();
+  report.items.slice(0, 5).forEach((item, i) => {
+    const title = line(item?.title);
+    let url;
+    try { url = new URL(string(item?.url)); } catch { return; }
+    if (!title || url.protocol !== 'https:' || url.username || url.password) return;
+    const source = line(item.source), excerpt = line(item.excerpt);
+    const meta = [source === url.hostname ? '' : source, url.hostname, line(item.date),
+      excerpt ? '' : 'Headline only'].filter(Boolean).join(' · ');
+    const id = items.length + 1;
+    items.push({id, title, url:url.href, meta, excerpt});
+    ids.set(i + 1, id);
+  });
+  if (!items.length) return;
+  const points = [];
+  for (const point of Array.isArray(report.points) ? report.points.slice(0, 4) : []) {
+    const text = line(point?.text), refs = point?.sources;
+    // Drop the entire claim if a cited source is missing. Renumber the
+    // surviving citations together with their source links.
+    if (!text || !Array.isArray(refs) || !refs.length || refs.length > 5) continue;
+    const sources = [...new Set(refs)].map(id => ids.get(id));
+    if (sources.every(Boolean)) points.push({text, sources});
+  }
+  return {topic, items, points, label:line(report.label)};
+}
+
+function htmlReport({topic, items, points, label}) {
+  const summary = points.map(point => {
+    const refs = point.sources.map(id => `<a href="#source-${id}">[${id}]</a>`).join(' ');
+    return `<p>${escape(point.text)} ${refs}</p>`;
+  }).join('\n');
+  const links = items.map(item => `<li id="source-${item.id}">
+<h3>[${item.id}] <a href="${attr(item.url)}" rel="noreferrer">${escape(item.title)}</a></h3>
+${item.meta ? `<p class="meta">${escape(item.meta)}</p>` : ''}
+${item.excerpt ? `<blockquote>${escape(item.excerpt)}</blockquote>` : ''}</li>`).join('\n');
+  return `<section><h2>Other reporting</h2>
+<p dir="auto">${escape(topic)}</p>
+${summary ? `<h4>AI summary of public excerpts${label ? ' · ' + escape(label) : ''}</h4>\n${summary}` : ''}
+<ol>${links}</ol></section>\n`;
+}
+
+function mdReport({topic, items, points, label}) {
+  const parts = ['## Other reporting', markdown(topic)];
+  if (points.length) parts.push('### AI summary of public excerpts' + (label ? ' · ' + markdown(label) : ''));
+  for (const point of points) {
+    parts.push(markdown(point.text) + ' ' + point.sources.map(id => `[${id}]`).join(' '));
+  }
+  for (const item of items) {
+    const url = escape(item.url).replaceAll('\\', '%5C');
+    parts.push(`### [${item.id}] [${markdown(item.title)}](<${url}>)`);
+    if (item.meta) parts.push(markdown(item.meta));
+    if (item.excerpt) parts.push('> ' + markdown(item.excerpt));
+  }
+  return parts;
+}
+
 function conversations(history) {
   const pairs = [];
   for (let i = 1; i < history.length; i++) {
@@ -192,7 +251,7 @@ h4 { margin-top:1rem }
 }
 `;
 
-function html({ title, meta, url, blocks, notes, margins, pairs, model, political }) {
+function html({ title, meta, url, blocks, notes, margins, pairs, model, political, report }) {
   const commentary = margins.map(n => `<li><h3>${n.label} · <span dir="auto">${escape(n.note)}</span></h3>
 <blockquote dir="auto">${escape(n.quote)}</blockquote></li>`).join('\n');
   const highlights = notes.map(n => `<li id="note-${n.id}">
@@ -217,18 +276,18 @@ ${pair.setting ? `<p class="meta">${escape(pair.setting)}</p>` : ''}
 <h1 dir="auto">${escape(title)}</h1>
 ${meta ? `<p class="meta">${escape(meta)}</p>` : ''}
 ${url ? `<p class="meta">${escape(url)}</p>` : ''}</header>
-<article>${htmlArticle(blocks, notes)}</article>
+${report && !blocks.some(b => b.line) ? '' : `<article>${htmlArticle(blocks, notes)}</article>`}
 ${commentary ? `<section><h2>Margin notes</h2>
 <p class="meta">${marginIntro}</p>
 <ol>${commentary}</ol></section>\n` : ''}${highlights ? `<section><h2>Highlights</h2>
 ${political ? `<p class="meta">${framing}</p>` : ''}
 <ol>${highlights}</ol></section>` : ''}
 ${qa ? `<section><h2>Questions and answers</h2>${qa}</section>` : ''}
-${model ? `<footer>${notes.length ? 'Highlighter' : 'AI'} model · ${escape(model)}</footer>` : ''}
+${report ? htmlReport(report) : ''}${model ? `<footer>${notes.length ? 'Highlighter' : 'AI'} model · ${escape(model)}</footer>` : ''}
 </main></body></html>\n`;
 }
 
-function md({ title, meta, url, blocks, notes, margins, pairs, model, political }) {
+function md({ title, meta, url, blocks, notes, margins, pairs, model, political, report }) {
   const parts = ['# ' + markdown(title)];
   if (meta) parts.push(markdown(meta));
   if (url) parts.push('`' + url.replaceAll('`', '%60') + '`');
@@ -252,6 +311,7 @@ function md({ title, meta, url, blocks, notes, margins, pairs, model, political 
     if (pair.setting) parts.push(markdown(pair.setting));
     parts.push('**Answer**', markdown(pair.answer));
   });
+  if (report) parts.push(...mdReport(report));
   if (model) parts.push('---', (notes.length ? 'Highlighter' : 'AI') + ' model · ' + markdown(model));
   return parts.join('\n\n') + '\n';
 }
@@ -267,7 +327,9 @@ export function formatExport(format, data) {
   const pairs = conversations(history);
   const doc = {
     title, blocks:articleBlocks(article), url:sourceURL(article.url),
-    meta:[article.byline, article.siteName, article.publishedTime].map(line).filter(Boolean).join(' · '),
+    meta:[article.preview && 'Public preview', article.byline, article.siteName, article.publishedTime]
+      .map(line).filter(Boolean).join(' · '),
+    report:otherReporting(data.report),
     notes, margins:marginNotes(data.notes), pairs, political:notes.some(n => n.political),
     model:notes.length || pairs.length ? line(data.model) : '',
   };

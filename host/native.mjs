@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { startAgents } from './agents.mjs';
 import { ask, highlight } from './gpt.mjs';
+import { coverage } from './coverage.mjs';
 import { decide } from './decision.mjs';
 import { providers, providerFor, validKey } from './providers.mjs';
 import { openCredentials } from './credentials.mjs';
@@ -12,7 +13,7 @@ const sessionKeys = new Map();
 const saved = await openCredentials(process.env.NHI_PROFILE);
 let configuring;
 const active = new Map();
-const requests = new Map([['ask',ask], ['highlight',highlight], ['decide',decide]]);
+const requests = new Map([['ask',ask], ['highlight',highlight], ['decide',decide], ['coverage',coverage]]);
 function send(message) {
   const data = Buffer.from(JSON.stringify(message));
   if (data.length > 1024 * 1024) {

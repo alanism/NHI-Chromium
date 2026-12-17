@@ -1,6 +1,7 @@
 import { fonts, handwriting } from './catalogue.js';
 import { runAgent } from './agents.js';
 import { showMode, openPanel, switchMode } from './toolbar.js';
+import { restorePrivacy } from './privacy.js';
 
 const pending = new Map();
 const standalone = Boolean(chrome.runtime.getManifest().chrome_url_overrides?.newtab);
@@ -85,7 +86,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (pending.has(msg.id)) channel?.postMessage(msg);
     return;
   }
-  if (!['status','configure','ask','highlight'].includes(msg.type)) return;
+  if (!['status','configure','ask','highlight','coverage'].includes(msg.type)) return;
   const id = msg.id || crypto.randomUUID();
   if (pending.has(id)) return;
   try {
@@ -133,6 +134,7 @@ chrome.tabs.query({status:'complete', url:['http://*/*', 'https://*/*']})
 chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:false});
 chrome.runtime.onStartup.addListener(connect);
 chrome.runtime.onInstalled.addListener(connect);
+chrome.runtime.onInstalled.addListener(restorePrivacy);
 connect();
 
 // A fresh profile can finish its initial Chromium new tab before the unpacked

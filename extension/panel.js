@@ -1,5 +1,7 @@
 import { setupSites } from './sites-panel.js';
 import { setupModels } from './models.js';
+import { setupCoverage } from './coverage-panel.js';
+import { setupPrivacy } from './privacy.js';
 import { fonts } from './catalogue.js';
 import { displayPassages, saveArticle } from './article-tools.js';
 import { PERSONAS, EXPLANATION_DEPTH_INSTRUCTIONS, ANALYSIS_FOCUS_INSTRUCTIONS, defaults } from './presets.js';
@@ -52,11 +54,16 @@ const tabWindow = (await chrome.windows.getCurrent()).id;
 let source, generation = 0, request, history = [];
 let highlighting = false, exporting = false;
 const input = $('textarea');
+setupPrivacy();
 const updateSites = setupSites($('#sites'), () => source?.url ? new URL(source.url).hostname : '');
 const models = setupModels(saved, () => {
   error();
   render();
 });
+const coverage = setupCoverage({$,el,render,readyModel,stillCurrent:async target=>{
+  const tab = await activeTab();
+  return sameSource(target) && target.tab === tab?.id && target.url === tab.url && !tab.pendingUrl;
+}});
 function readyModel(task) {
   const selected = models.current(task);
   if (selected?.configured) return selected;
@@ -192,7 +199,7 @@ function viewReason(page) {
       return 'OpenAI · ' + percent.format(score) + ' article score' + (score < 0.90 ? ', below 90%' : '');
     }
     case 'local': return page.active ? 'On-device check · Article detected' : 'On-device check · No clear article';
-    case 'manual': return page.active ? 'You chose AI Reader' : 'You chose Original';
+    case 'manual': return page.active ? page.access ? 'Reading the public preview' : 'You chose AI Reader' : 'You chose Original';
     case 'original': return 'Site rule · Keep Original';
     case 'home': return 'Homepage · Keep Original';
     case 'section': return 'Section or feed · Keep Original';
@@ -208,21 +215,31 @@ function viewReason(page) {
 }
 function render() {
   const live = !!source?.docId;
+  const unavailable = !!source?.access && !source.access.words;
+  const locked = !!request || exporting;
+  coverage.sync(source,locked,models.current('ask'));
+  const busy = locked || coverage.busy;
+  $('#ask').toggleAttribute('data-no-preview',unavailable);
+  $('#tools').toggleAttribute('data-report',!!coverage.data);
+  $('#formats h2').textContent = unavailable ? 'Save other reporting' : source?.access ? 'Save preview' : 'Save article';
+  input.placeholder = source?.access ? 'Ask about this preview…' : 'Ask about this page…';
+  $('#reader').textContent = source?.access ? 'Read preview' : 'AI Reader';
+  $('#analyze span').textContent = source?.access ? 'Analyze preview' : 'Analyze page';
   $('#mode').hidden = !live;
   $('#original').ariaPressed = String(!source?.active);
-  $('#original').disabled = $('#reader').disabled = !live || !!source?.pending;
+  $('#original').disabled = !live || !!source?.pending;
+  $('#reader').disabled = $('#original').disabled || unavailable;
   $('#reader').ariaPressed = String(!!source?.active);
   $('#domain').textContent = live ? new URL(source.url).hostname : 'Current page';
   $('#title').textContent = live ? source.title || source.url : 'Open a web page';
   const hint = $('#hint'), reason = viewReason(source);
   // Avoid repeating a live announcement on every keystroke in the composer.
   if (hint.textContent !== reason) hint.textContent = reason;
-  $('#scope').textContent = !live ? 'No page attached' : source.reason === 'access' ? 'Available text only'
+  $('#scope').textContent = !live ? 'No page attached' : source.access || source.reason === 'access' ? 'Available text only'
     : source.reason === 'media' ? 'Page text only' : 'Full page';
-  const busy = !!request || exporting;
   models.lock(busy);
-  $('#analyze').disabled = busy || !live;
-  $('#highlighter').disabled = $('#export').disabled = busy || !live;
+  $('#analyze').disabled = $('#highlighter').disabled = busy || !live || unavailable;
+  $('#export').disabled = busy || !live || (unavailable && !coverage.data);
   $('#highlighter').ariaPressed = String(!!source?.shown);
   $('#margin-tools').hidden = !source?.noteCount;
   $('#toggle-notes').disabled = $('#clear-notes').disabled = busy;
@@ -244,13 +261,14 @@ function render() {
   if (source?.highlights?.length) parts.push('highlights');
   if (source?.noteCount) parts.push('margin notes');
   if (history.length) parts.push('AI conversation');
+  if (coverage.data) parts.push('other reporting');
   $('#export-info').textContent = parts.length ? 'Includes ' + new Intl.ListFormat('en').format(parts) + '.' :
-    'Article only. Run Highlighter or ask a question to include analysis.';
-  $('#send').disabled = exporting || !live || (!request && !input.value.trim());
+    source?.access ? 'Only the public preview is available.' : 'Article only. Run Highlighter or ask a question to include analysis.';
+  $('#send').disabled = exporting || coverage.busy || unavailable || !live || (!request && !input.value.trim());
   $('#send').replaceChildren(icon(request ? 'stop' : 'send'));
   $('#send').title = $('#send').ariaLabel = request ? 'Stop' : 'Send';
   $('#actions').hidden = !history.length || !!request;
-  input.disabled = !live;
+  input.disabled = !live || unavailable;
 }
 function clearChat() {
   if (request) chrome.runtime.sendMessage({type:'cancel',id:request}).catch(()=>{});
@@ -275,8 +293,10 @@ async function updateSource() {
   if (ticket !== generation) return;
   const previous = source;
   source = state ? {...state,tab:tab.id,title:tab.title} : null;
-  if (previous?.docId !== source?.docId || previous?.tab !== source?.tab) {
+  if (previous?.docId !== source?.docId || previous?.tab !== source?.tab ||
+      JSON.stringify(previous?.access) !== JSON.stringify(source?.access)) {
     $('#formats').hidePopover();
+    $('#messages').scrollTop = 0;
     clearChat();
   } else render();
   updateSites();
@@ -319,10 +339,22 @@ async function articleAction(target, action, options = {}) {
   if (!sameSource(target) || tab?.id !== target.tab || tab.url !== target.url || tab.pendingUrl) {
     throw new Error('Page changed. Review the current page and try again.');
   }
-  const result = await toTab(target.tab,{type:'article', docId:target.docId, url:target.url, action, ...options});
+  const result = await toTab(target.tab,{type:'article', docId:target.docId, url:target.url, action,
+    expectedAccess:target.access, ...options});
   if (result?.error) throw new Error(result.error);
   if (!sameSource(target) || result?.docId !== target.docId) throw new Error('Page changed. Please try again.');
+  if (result.scopeChanged || (action === 'check-source' && JSON.stringify(target.access) !== JSON.stringify(result.access))) {
+    await scopeChanged(target);
+  }
   return result;
+}
+async function scopeChanged(target) {
+  // Signing in, signing out or hitting a gate may replace text at the same URL.
+  // Require a fresh action before sending a different scope to a model.
+  await updateSource();
+  const message = 'Available text changed. Review the current page and try again.';
+  if (sameSource(target)) error(message);
+  throw new Error(message);
 }
 async function changeMarks(action, index) {
   const target = source;
@@ -338,7 +370,7 @@ async function changeMarks(action, index) {
   }
 }
 async function highlight() {
-  if (!source || request || exporting) return;
+  if (!source || request || exporting || coverage.busy || (source.access && !source.access.words)) return;
   const selected = readyModel('highlight');
   if (!selected) return;
   const {id:provider, model} = selected;
@@ -376,14 +408,20 @@ $('#toggle-notes').onclick = () => changeMarks(source?.notesShown ? 'hide-notes'
 $('#clear-notes').onclick = () => changeMarks('clear-notes');
 all('[data-export]').forEach(button=>button.onclick = async ()=>{
   $('#formats').hidePopover();
-  if (!source || request || exporting) return;
+  if (!source || request || exporting || coverage.busy) return;
   const target = source;
   exporting = true;
   error();
   render();
   try {
-    const {article,highlights,notes,model} = await articleAction(target,'snapshot');
-    saveArticle(button.dataset.export,{article,highlights:highlights || [],notes,history,model});
+    const report = coverage.data;
+    if (target.access && !target.access.words && report) {
+      await articleAction(target,'check-source');
+      saveArticle(button.dataset.export,{article:{title:report.topic,text:'',siteName:'Public sources only'},report});
+    } else {
+      const {article,highlights,notes,model} = await articleAction(target,'snapshot');
+      saveArticle(button.dataset.export,{article,highlights:highlights || [],notes,history,model,report});
+    }
   } catch (e) {
     if (sameSource(target)) error(e.message);
   } finally {
@@ -432,9 +470,9 @@ $('#composer').onsubmit = e=>{
     render();
   } else if (input.value.trim()) ask(input.value.trim());
 };
-$('#analyze').onclick = () => ask('Analyze this page.',preset.enabled);
+$('#analyze').onclick = () => ask(source?.access ? 'Analyze this public preview.' : 'Analyze this page.',preset.enabled);
 async function ask(prompt, analysis = false) {
-  if (!source || request || exporting) return;
+  if (!source || request || exporting || coverage.busy || (source.access && !source.access.words)) return;
   const selected = readyModel('ask');
   if (!selected) return;
   const {id:provider, model, label} = selected;
@@ -455,7 +493,8 @@ async function ask(prompt, analysis = false) {
     // once, and the tab checks this exact Reader text before attaching notes.
     const snapshot = analysis ? await articleAction(target,'snapshot').catch(()=>null) : null;
     if (id !== request) return;
-    const page = await toTab(target.tab,{type:'capture'});
+    const page = await toTab(target.tab,{type:'capture',expectedAccess:target.access});
+    if (page.scopeChanged) await scopeChanged(target);
     const tab = await activeTab();
     if (id !== request) return;
     if (tab?.id !== target.tab || page.docId !== target.docId || tab.url !== page.url || tab.pendingUrl) {

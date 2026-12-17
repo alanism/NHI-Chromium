@@ -4,7 +4,7 @@ Reader, typography and local article detection work without an AI account. Ask A
 
 ## Quick install
 
-1. Download the **NHI-Reader** ZIP and its matching `.sha256` file from [GitHub Releases](https://github.com/alanism/NHI-Chromium/releases/latest). Choose the built ZIP rather than GitHub’s automatic source archive. Check the file hash before extracting. Use `sha256sum -c NHI-Reader-0.11.1.zip.sha256` on Linux, `shasum -a 256 -c NHI-Reader-0.11.1.zip.sha256` on macOS or compare `Get-FileHash NHI-Reader-0.11.1.zip` on Windows. Substitute the downloaded version.
+1. Download the **NHI-Reader** ZIP and its matching `.sha256` file from [GitHub Releases](https://github.com/alanism/NHI-Chromium/releases/latest). Choose the built ZIP rather than GitHub’s automatic source archive. Check the file hash before extracting. Use `sha256sum -c NHI-Reader-0.12.0.zip.sha256` on Linux, `shasum -a 256 -c NHI-Reader-0.12.0.zip.sha256` on macOS or compare `Get-FileHash NHI-Reader-0.12.0.zip` on Windows. Substitute the downloaded version.
 2. Extract the archive. Open a terminal in the folder containing this file. Use [Node.js](https://nodejs.org/) 22 or newer as your ordinary desktop user. No npm packages are needed for the release ZIP. Keep Node installed.
 3. Run the pair for your browser. For a source checkout, first run `npm ci --omit=dev --ignore-scripts` in a fresh clone.
 
