@@ -43,7 +43,7 @@ The tested platform is Omarchy Linux with system Chromium. Other desktop targets
 | Control article detection | In **Settings → Automatic Reader**, choose whether to check unlisted sites and whether to use OpenAI |
 | Set up AI | In **Settings → API keys**, select a provider, enter its key, leave **Save on this device** checked and choose **Save key** |
 | Analyze a page | Choose a UCC lens, understanding level and use case, then click **Analyze page** |
-| Review the handwritten notes | Hover or focus a note to underline the passage. Use **Hide margin notes** in the panel for a clean view |
+| Review the handwritten notes | AI Reader highlights the passages as soon as the notes appear. Use **Hide margin notes** in the panel for a clean view |
 | Scan an article | Click **Highlighter** above the article title or in the panel, then choose a passage under **At a glance** to jump to it |
 | Save an article and its analysis | Click **Export** and choose **Markdown** or **HTML** |
 | Ask without a preset | Turn off **UCC presets**, type a question and press **Enter**. Use **Shift+Enter** for a newline |
@@ -93,9 +93,9 @@ A local [rule set](extension/ads.json) blocks requests to common third-party adv
 
 In **Ask AI**, enable **UCC presets**, pick a lens, understanding level and use case, then choose **Analyze page**. One request to the selected Ask AI model produces the panel answer and up to ten handwritten notes. Notes aim for three to five words, with a hard limit of 140 characters each. Only passages that match once in both the supplied text and Reader article qualify. An analysis can have no matching notes.
 
-Blue notes point out implications or questions. Rust notes flag possible political, social, cultural, economic or other framing. These are interpretations of specific wording. The model is instructed to name the perspective or framing technique and avoid guessing a writer’s beliefs. Hover over a note or focus it with the keyboard to underline the words it refers to. Click to bring them into view.
+AI Reader highlights the cited words automatically. Yellow pairs with blue notes about implications or questions. Peach pairs with rust notes about possible political, social, cultural, economic or other framing. These are interpretations of specific wording. The model is instructed to name the perspective or framing technique and avoid guessing a writer’s beliefs. Hover over a note or focus it with the keyboard to underline the words it refers to. Click to bring them into view.
 
-Notes alternate between the margins in AI Reader. On narrow screens they follow the relevant paragraph. An analysis started in Original leaves the page in Original until you choose **Show margin notes** in the panel or open Reader. You can hide, show or delete notes independently of Highlighter and chat. The next preset analysis replaces the notes on that page. Typed questions leave them alone. Export before reloading or navigating away.
+Notes alternate between the margins in AI Reader. On narrow screens they follow the relevant paragraph. An analysis started in Original leaves the page in Original until you choose **Show margin notes** in the panel or open Reader. Hiding or clearing notes also removes their highlights. **Highlighter** works independently and its category colors take priority on shared words. Hiding Highlighter restores the note colors. The next preset analysis replaces the notes on that page. Typed questions leave them alone. Export before reloading or navigating away.
 
 ## Highlighter and export
 

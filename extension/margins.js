@@ -28,6 +28,14 @@
     .paper[data-theme=dark] { --pen:#99c5ff; --critique:#ffb18a; }
     .paper[data-theme=sepia] { --pen:#254f8c; --critique:#933510; }
     .paper[data-notes=wide] > article { width:min(var(--measure),100% - clamp(352px,40%,510px)); }
+    mark[data-nhi-cite] {
+      background:#ffec89; color:#202328; -webkit-text-fill-color:currentColor;
+      border-radius:.13em; box-decoration-break:clone; forced-color-adjust:none;
+    }
+    mark[data-nhi-cite=framing] { background:#ffc598; }
+    [data-theme=dark] mark[data-nhi-cite] { background:#665216; color:#fff9ed; }
+    [data-theme=dark] mark[data-nhi-cite=framing] { background:#773e28; }
+    a mark[data-nhi-cite] { text-decoration:underline; text-underline-offset:.16em; }
     [data-nhi-note] { --stroke:var(--pen); font:500 23px/1.1 "NHI-handwriting","NHI-sans",sans-serif;
       display:block; padding:4px 0; border:0; background:none; color:var(--stroke); text-align:left;
       cursor:pointer; text-wrap:pretty; overflow-wrap:anywhere; touch-action:manipulation; }
@@ -87,8 +95,9 @@
     clear();
     if (!paper || !items?.length) return;
     const story = paper.querySelector(':scope > article');
+    if (!NHIAnnotations.cite(items)) return;
     let ranges = NHIAnnotations.noteRanges(items);
-    if (ranges.some(r=>!r)) return;
+    if (ranges.some(r=>!r)) return NHIAnnotations.clearCitations();
     const root = paper.getRootNode();
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -169,6 +178,7 @@
     const observer = new ResizeObserver(schedule);
     view = {paper,items,
       reanchor() {
+        if (!NHIAnnotations.cite(items)) return clear();
         ranges = NHIAnnotations.noteRanges(items);
         if (ranges.some(r=>!r)) return clear();
         schedule();
@@ -180,6 +190,7 @@
         cancelAnimationFrame(frame);
         erase();
         for (const button of buttons) button.remove();
+        NHIAnnotations.clearCitations();
         delete paper.dataset.notes;
         paper.style.removeProperty('--note-size');
         paper.style.removeProperty('--note-inset');

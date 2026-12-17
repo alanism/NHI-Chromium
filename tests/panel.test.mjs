@@ -187,13 +187,21 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await page.waitForFunction(()=>[...document.fonts].some(f=>f.family==='NHI-handwriting' && f.status==='loaded'));
   assert.equal(await run('document.querySelector(".answer b")'), null);
   const notes = async () => (await readerNodes(cdp)).filter(node=>node.attrs['data-nhi-note']);
+  const citations = async () => (await readerNodes(cdp)).filter(node=>node.attrs['data-nhi-cite'])
+    .map(node=>node.attrs['data-nhi-cite']);
+  // Maya's name crosses an emphasis tag. All three pieces and the later
+  // framing citation should already be painted without hovering a note.
+  const initialCitations = ['insight','insight','insight','framing'];
+  assert.deepEqual(await citations(),initialCitations);
   assert.deepEqual((await notes()).map(n=>n.attrs['data-nhi-note']),['insight','economic']);
   await click('#toggle-notes');
   await until('document.querySelector("#toggle-notes").ariaPressed === "false"');
   assert.equal((await notes()).length,0);
+  assert.deepEqual(await citations(),[]);
   await click('#toggle-notes');
   await until('document.querySelector("#toggle-notes").ariaPressed === "true"');
   assert.equal((await notes()).length,2);
+  assert.deepEqual(await citations(),initialCitations);
   await set('textarea','What changed?');
   await click('#send');
   await until('document.querySelectorAll(".answer").length === 2');
@@ -229,6 +237,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   const marked = async ()=>(await readerNodes(cdp)).filter(node=>node.attrs['data-nhi-mark'] !== undefined);
   const inText = await marked();
   assert.deepEqual(inText.map(node=>node.attrs['data-kind']),['who','who','quote','data','left_economic']);
+  assert.deepEqual(await citations(),['insight']);
   assert.match(inText[0].attrs.style, /background-color/);
   assert.match(await run('document.querySelector("#passages").innerText'),/Loaded language about subsidies/);
   await click('#passages .framing');
@@ -236,6 +245,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await click('#highlighter');
   await until('document.querySelector("#highlights").hidden');
   assert.equal((await marked()).length,0);
+  assert.deepEqual(await citations(),initialCitations);
   await clickReader(page,cdp,'highlight');
   await until('!document.querySelector("#highlights").hidden');
   assert.equal((await marked()).length,5);
@@ -245,6 +255,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await click('#reader');
   await until('!document.querySelector("#highlights").hidden');
   assert.equal((await notes()).length,2);
+  assert.deepEqual(await citations(),['insight']);
   // Export must use the preset applied to the answer, not the current selection.
   await set('#lens','contrarian');
   for (const format of ['md','html']) {
@@ -275,6 +286,7 @@ await import(${JSON.stringify(pathToFileURL(resolve('host/native.mjs')).href)});
   await click('#clear-notes');
   await until('document.querySelector("#margin-tools").hidden');
   assert.equal((await notes()).length,0);
+  assert.deepEqual(await citations(),[]);
   assert.equal(await run('document.querySelector("#passages").querySelectorAll("button").length'),0);
   // The open panel follows each decision. A rejected score must never look
   // like a passing score, even if rounding would take it up to 90%.

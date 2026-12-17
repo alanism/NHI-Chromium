@@ -85,15 +85,22 @@
     return accepted.sort((a, b) => a.start - b.start);
   }
 
-  function clear() {
+  function unwrap(selector) {
     const root = story();
     if (!root) return;
     const parents = new Set();
-    for (const mark of root.querySelectorAll('mark[data-nhi-mark]')) {
+    for (const mark of root.querySelectorAll(selector)) {
       parents.add(mark.parentNode);
       mark.replaceWith(...mark.childNodes);
     }
     for (const parent of parents) parent.normalize();
+  }
+
+  const clearCitations = () => unwrap('mark[data-nhi-cite]');
+  function clear() {
+    // Rebuild the category marks on clean text. Reader draws citations
+    // around the resulting marks when the notes are visible.
+    unwrap('mark[data-nhi-mark], mark[data-nhi-cite]');
   }
 
   // One wrapper per intersecting text node. Never move or split an <a>,
@@ -119,6 +126,13 @@
     return parts;
   }
 
+  function wrap({node,from,to}, mark) {
+    const range = document.createRange();
+    range.setStart(node, from);
+    range.setEnd(node, to);
+    range.surroundContents(mark);
+  }
+
   function paint(items) {
     clear();
     const root = story();
@@ -126,7 +140,8 @@
     const runs = [];
     const accepted = verified(items, indexText(root, runs));
     // End first so a split cannot shift a later operation's offsets.
-    for (const { node, from, to, index } of slices(accepted, runs).reverse()) {
+    for (const part of slices(accepted, runs).reverse()) {
+      const {index} = part;
       const { kind, reason } = accepted[index];
       const { label, color, ink } = palette[kind];
       const mark = document.createElement('mark');
@@ -135,12 +150,46 @@
       mark.title = reason ? label + ' · ' + reason : label;
       mark.style.backgroundColor = color;
       mark.style.color = ink;
-      const range = document.createRange();
-      range.setStart(node, from);
-      range.setEnd(node, to);
-      range.surroundContents(mark);
+      wrap(part, mark);
     }
     return accepted;
+  }
+
+  // Paint the quotations on the page without a second model request.
+  // Keep the original note offsets for hover, including overlapping quotes.
+  function cite(items) {
+    clearCitations();
+    const runs = [];
+    const text = indexText(story(), runs);
+    if (items.some(n => text.slice(n.start,n.end) !== n.quote)) return false;
+    // Split at each boundary so a framing note can take precedence without
+    // coloring the rest of an overlapping insight as possible bias.
+    const edges = [...new Set(items.flatMap(n => [n.start,n.end]))].sort((a,b) => a-b);
+    const spans = [];
+    for (let i = 1; i < edges.length; i++) {
+      const start = edges[i-1], end = edges[i];
+      const covering = items.filter(n => n.start <= start && n.end >= end);
+      if (!covering.length) continue;
+      const kind = covering.some(n => n.kind !== 'insight') ? 'framing' : 'insight';
+      const last = spans.at(-1);
+      if (last?.kind === kind && last.end === start) last.end = end;
+      else spans.push({start,end,kind});
+    }
+    // A cut inside an outer quotation can land in a whitespace gap. The
+    // text index represents that entire gap with one character, and slices
+    // needs both endpoints inside words just like a trimmed model excerpt.
+    for (const span of spans) {
+      if (text[span.start] === ' ') span.start++;
+      if (text[span.end-1] === ' ') span.end--;
+    }
+    for (const part of slices(spans,runs).reverse()) {
+      // Never obscure Highlighter's more specific colors or tooltips.
+      if (part.node.parentElement.closest('mark[data-nhi-mark]')) continue;
+      const mark = document.createElement('mark');
+      mark.dataset.nhiCite = spans[part.index].kind;
+      wrap(part,mark);
+    }
+    return true;
   }
 
   function jump(index, onlyIfOffscreen = false) {
@@ -182,5 +231,5 @@
     });
   }
 
-  globalThis.NHIAnnotations = { snapshot, paint, clear, jump, noteRanges };
+  globalThis.NHIAnnotations = { snapshot, paint, clear, jump, cite, clearCitations, noteRanges };
 })();
