@@ -10,6 +10,11 @@
 | Ask AI or analyze | Selected Ask AI provider | Page title, URL origin and path, page text, prompt, selected preset and up to ten prior messages. |
 | Run Highlighter | Selected Highlighter provider | Article title, URL origin and path, and extracted article text. |
 | Find other reporting | Bing News | The edited search terms. |
+| Find licensed editions | Local extension | Looks up the publisher, article identity and reviewed partners in the bundled map. No network request. |
+| Check editions | Displayed partner hosts and, when shown, Bing News | Bing receives only the displayed headline and optional author. Each partner receives a request for its own edition path. Requests expose your IP address and omit cookies, referrer, original URL and query parameters from the article. |
+| Open source | Edition publisher | Normal navigation in a new tab without a referrer. Your browser can send that publisher’s cookies. |
+| Read in NHI | Local extension | Displays permitted public paragraphs and source links. |
+| Translate a licensed edition | Selected Ask AI provider | Permitted public headline and paragraphs only. Translation requires its own click. |
 | Summarize results | Selected Ask AI provider | Topic, headlines, outlets, publication dates and excerpts. |
 | Export | Local file | Article or preview, selected reporting, highlights, notes and completed answers. |
 | Read full article from the page | Local extension | Prose already delivered to the browser. No request is made. |
@@ -29,6 +34,7 @@ The optional [Global Privacy Control header](../extension/gpc.json) sends a do-n
 
 ## Verification
 
+- The [licensed editions panel test](../tests/editions-panel.test.mjs) inspects the search and partner requests with seeded cookies and a private article URL, exercises a gated result and checks the optional translation with an offline provider.
 - [Reader](../tests/preview.test.mjs) and [panel](../tests/panel.test.mjs) tests cover preview boundaries, article changes after sign-in and source citations.
 - [Search](../tests/coverage.test.mjs), [summary](../tests/coverage-ai.test.mjs) and [export](../tests/coverage-export.test.mjs) tests verify which fields reach each destination.
 - [Full-text](../tests/fulltext.test.mjs) tests cover local, archived, Google Translate and anonymous copies, rejected preview-only copies, fetch option values (omit credentials and referrer, no cache, reject redirects), stripped scripts and pixels, and the absence of tracker image requests. Wire-level header absence was checked with a separate probe; the test suite stubs fetch and does not capture network headers.

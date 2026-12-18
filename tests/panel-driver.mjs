@@ -11,10 +11,11 @@ export async function attachPanel(context, page) {
   const {sessionId} = await client.send('Target.attachToTarget',{targetId:target.targetId,flatten:false});
   let id = 0;
   const handlers = new Map();
-  const log=[];
+  const log=[], listeners = new Map();
   client.on('Target.receivedMessageFromTarget', event=>{
     if (event.sessionId!==sessionId) return;
     const message=JSON.parse(event.message);
+    if (message.method) listeners.get(message.method)?.(message.params);
     if (message.id) handlers.get(message.id)?.(message);
     else if (/exceptionThrown|consoleAPICalled/.test(message.method)) log.push(message);
   });
@@ -33,7 +34,7 @@ export async function attachPanel(context, page) {
     if(response.exceptionDetails)throw new Error(JSON.stringify(response.exceptionDetails));
     return response.result.value;
   }
-  return {log,run};
+  return {log,run,send,on:(event,handler)=>listeners.set(event,handler)};
 }
 
 // Inspect the installed reader through the test-only DevTools session. Keep

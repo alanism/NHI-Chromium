@@ -72,12 +72,7 @@ export function suggestedTopic(headline) {
   return keys.size > 8 ? [...keys].slice(0,8).join(' ') : text;
 }
 
-export async function findCoverage(topic, sourceURL, signal) {
-  const query = String(topic ?? '').replace(/\s+/gu,' ').trim();
-  if (!query || query.length > 240) throw Error('Enter a topic of up to 240 characters.');
-  const keys = terms(query);
-  if (!keys.size) throw Error('Try a name, place or more specific topic.');
-  const original = publication(new URL(sourceURL).hostname);
+async function newsFeed(query, signal) {
   const url = new URL(endpoint);
   url.searchParams.set('q',query);
   url.searchParams.set('format','rss');
@@ -94,6 +89,23 @@ export async function findCoverage(topic, sourceURL, signal) {
     signal?.throwIfAborted();
     throw Error(unavailable);
   }
+  return items;
+}
+
+// Licensed editions must check each candidate independently. Do not collapse
+// results by outlet, require English keywords or use RSS snippets as evidence.
+export async function editionLinks(query, signal) {
+  const items = await newsFeed(query, signal);
+  return items.map(item => destination(item.querySelector('link')?.textContent.trim())).filter(Boolean);
+}
+
+export async function findCoverage(topic, sourceURL, signal) {
+  const query = String(topic ?? '').replace(/\s+/gu,' ').trim();
+  if (!query || query.length > 240) throw Error('Enter a topic of up to 240 characters.');
+  const keys = terms(query);
+  if (!keys.size) throw Error('Try a name, place or more specific topic.');
+  const original = publication(new URL(sourceURL).hostname);
+  const items = await newsFeed(query, signal);
   const rows = [], titles = new Set(), sources = new Set(), domains = new Set([original]);
   // Require both words in a two-word name, but allow some variation for a headline.
   const required = keys.size <= 2 ? keys.size : Math.min(4,Math.ceil(keys.size/2));

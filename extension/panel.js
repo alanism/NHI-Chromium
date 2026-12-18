@@ -1,6 +1,7 @@
 import { setupSites } from './sites-panel.js';
 import { setupModels } from './models.js';
 import { setupCoverage } from './coverage-panel.js';
+import { setupEditions } from './editions-panel.js';
 import { setupPrivacy } from './privacy.js';
 import { fonts } from './catalogue.js';
 import { displayPassages, saveArticle } from './article-tools.js';
@@ -67,6 +68,7 @@ const coverage = setupCoverage({$,el,render,readyModel,stillCurrent:async target
   const tab = await activeTab();
   return sameSource(target) && target.tab === tab?.id && target.url === tab.url && !tab.pendingUrl;
 }});
+const editions = setupEditions({$,el,articleAction,readyModel,model:()=>models.current('ask')});
 function readyModel(task) {
   const selected = models.current(task);
   if (selected?.configured) return selected;
@@ -225,6 +227,7 @@ function render() {
   const locked = !!request || exporting || readingFull;
   coverage.sync(source,locked,models.current('ask'));
   const busy = locked || coverage.busy;
+  editions.sync(gated && live ? source : null, busy);
   $('#ask').toggleAttribute('data-no-preview',unavailable);
   $('#tools').toggleAttribute('data-report',!!coverage.data);
   $('#formats h2').textContent = unavailable ? 'Save other reporting' : gated ? 'Save preview' : 'Save article';

@@ -100,6 +100,14 @@ NPR’s OneTrust dialog stays above Reader. Other blocking dialogs keep the page
 
 Press **Alt+Shift+A** and choose **Read preview**. Reader displays the opening paragraphs and word count. Ask AI, Highlighter, margin notes and exports use the same excerpt.
 
+### Find licensed editions
+
+On an access prompt, open **Other sources → Find licensed editions**. Review the recipients and any search terms, then choose **Check editions**. An indexed translation can be checked directly with its publisher. For other supported partners, Bing News receives the displayed headline and optional author. Opening the menu sends nothing.
+
+Each result links to the publisher and shows the language, credit, completeness and access separately. **Unverified** means the evidence does not establish a complete or excerpted edition. **Open source** opens a normal browser tab. **Read in NHI** and **Translate** require separate permission checks and open access.
+
+See the [publisher audit](docs/publisher-audit.md) and [test report](docs/licensed-editions.md) for coverage, evidence, privacy and limitations.
+
 ### Reading the full article
 
 When the panel reports a public preview or no readable preview, choose **Read full article** in the access notice. It uses two privacy-safe sources in order:

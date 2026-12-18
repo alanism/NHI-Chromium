@@ -340,6 +340,17 @@
     if ('expectedAccess' in message && JSON.stringify(message.expectedAccess) !== JSON.stringify(accessInfo(limited))) {
       return {...panelState(limited),scopeChanged:true};
     }
+    if (action === 'edition-source') {
+      if (!limited || limited.full) throw new Error('The page access changed.');
+      // Only the public headline and article metadata. Never fall back to
+      // document.title (often a sign-in prompt), the URL or page capture.
+      const meta = name => document.querySelector('meta[' + name + ']')?.content || '';
+      const byline = document.querySelector('article [rel="author"], article .byline, article .author');
+      const author = meta('name="author" i') || (byline?.checkVisibility() && byline.innerText) || '';
+      const date = meta('property="article:published_time" i') || meta('itemprop="datePublished" i') ||
+        document.querySelector('article time[datetime],main time[datetime]')?.dateTime || '';
+      return {...state(), headline:limited.topic, author, date:date.slice(0,10)};
+    }
     if (['translation-source','translation-check','translation-apply','switch-language'].includes(action)) {
       return translationAction(message, limited);
     }

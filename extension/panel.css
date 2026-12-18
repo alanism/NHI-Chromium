@@ -275,3 +275,21 @@ select { display:block; color:var(--ink); font:500 14px "NHI-sans",sans-serif; w
 #ask[data-no-preview] #tools { margin-top:0 }
 #ask[data-no-preview] #tools:not([data-report]) { display:none }
 #ask[data-no-preview] #tools #export { flex:1; margin-top:9px }
+
+#editions { border-bottom:1px solid var(--line); padding-bottom:9px; overflow-wrap:anywhere }
+#editions p:not(:empty), #edition-query { margin-top:8px; font-size:13px; color:var(--ink) }
+#edition-review .row { align-items:stretch }
+#access-notice #full-options #edition-confirm { background:var(--blue); color:var(--paper) }
+#edition-list { list-style:none; margin:0; padding:0; scroll-margin-top:12px }
+#edition-list li { margin-top:10px; padding:10px 12px; background:var(--paper); border-radius:8px }
+#edition-list strong { margin-top:6px; line-height:1.35 }
+#edition-list a, .edition-reader a { display:block; width:fit-content; font-weight:500; margin-top:9px }
+#edition-list small:first-child { color:var(--blue); font-weight:500; margin-top:0 }
+.edition-reader { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:18px; width:92%; overflow-wrap:anywhere }
+.edition-reader::backdrop { background:#12182788 }
+.edition-reader button { float:right; color:var(--blue) }
+.edition-reader h1 { margin:18px 0 8px; clear:both }
+.edition-reader article p { color:var(--ink); font-size:17px; line-height:1.65; margin-top:1em }
+.edition-badges { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px }
+.edition-badges span { font:500 12px/1.5 "NHI-sans",sans-serif; padding:2px 7px; border-radius:5px; background:var(--shade) }
+.edition-badges .open-edition { background:var(--soft); color:var(--blue) }

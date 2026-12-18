@@ -1,0 +1,1535 @@
+{
+  "version": 1,
+  "checked": "2026-12-18",
+  "sources": {
+    "chicagotribune.com": {
+      "credits": [
+        "Chicago Tribune"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/etats-unis-kamala-harris-l-incarnation-d-une-nouvelle-amerique-multiraciale_221142",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Kamala Harris profile names the Chicago Tribune as the source of the English original and links to it.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "cnn.com": {
+      "credits": [
+        "CNN"
+      ],
+      "partners": [
+        {
+          "publisher": "CNN Greece",
+          "domain": "www.cnn.gr",
+          "language": "Greek",
+          "evidence": "https://cnnpressroom.blogs.cnn.com/cnn-fact-sheet/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "CNN lists a licensed Greek digital news service. CNN Greece separately reports its license renewal. Each translation needs its own credit.",
+          "domainEvidence": "https://www.cnn.gr/ellada/story/246254/cnn-greece-pente-xronia-leitoyrgias-kai-ananeosi-synergasias-me-to-cnn-international",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/kosmos/",
+            "/oikonomia/",
+            "/tech/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/reportage-au-cachemire-la-population-prise-en-etau-entre-les-va-t-en-guerre-de-l-inde-et-du-pakistan_230716",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Kashmir report names CNN and explicitly identifies an English-to-French translation.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "latimes.com": {
+      "credits": [
+        "Los Angeles Times"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/hommage-gloria-steinem-les-americaines-peuvent-lui-dire-merci_267535",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Gloria Steinem column credits the Los Angeles Times, links to the original and names the translators.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.latimes.com/opinion/story/2026-09-03/gloria-steinem-womens-rights-pay-abortion-access",
+              "headline": "Women can thank Gloria Steinem for so much we take for granted now",
+              "author": "Robin Abcarian",
+              "date": "2026-09-03",
+              "url": "https://www.courrierinternational.com/article/hommage-gloria-steinem-les-americaines-peuvent-lui-dire-merci_267535",
+              "title": "Gloria Steinem : les Américaines peuvent lui dire merci !",
+              "published": "2026-09-07",
+              "credit": "Los Angeles Times",
+              "note": "Courrier international links to the Times column, credits Abcarian and names two translators. Both publication dates are visible."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "nbcnews.com": {
+      "credits": [
+        "NBC News"
+      ],
+      "partners": [
+        {
+          "publisher": "Noticias Telemundo",
+          "domain": "www.telemundo.com",
+          "language": "Spanish",
+          "evidence": "https://www.telemundo.com/noticias/noticias-telemundo/salud/un-desastre-de-salud-publica-texas-no-exige-alarmas-de-monoxido-de-carbono-sus-residentes-tmna3880540",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "Telemundo credits NBC News, ProPublica and The Texas Tribune in this jointly reported investigation, identifying the Spanish translation.",
+          "domainEvidence": "https://www.telemundo.com/noticias/noticias-telemundo/internacional/iran-nunca-planeo-matar-trump-presidente-irani-masoud-pezeshkian-rcna187707",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "newsweek.com": {
+      "credits": [
+        "Newsweek"
+      ],
+      "partners": [
+        {
+          "publisher": "Newsweek Japan",
+          "domain": "www.newsweekjapan.jp",
+          "language": "Japanese",
+          "evidence": "https://www.newsweekjapan.jp/list/faq",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "The Japanese edition describes selecting material from the English edition alongside original reporting and third-party stories.",
+          "domainEvidence": "https://www.newsweekjapan.jp/list/about",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/stories/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "nypost.com": {
+      "credits": [
+        "New York Post"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/opinion-l-intervention-de-trump-en-faveur-du-patron-de-nvidia-est-une-erreur-qui-reviendra-le-hanter_290239",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French Nvidia opinion piece credits the New York Post and identifies a translator and original link.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "nytimes.com": {
+      "credits": [
+        "The New York Times"
+      ],
+      "partners": [
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/tendencias/2023/09/21/infobae-publica-contenidos-premium-de-los-mas-influyentes-medios-internacionales/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "Infobae announced licensed Spanish-language news and columns. A December 2026 publication carries the Spanish edition credit.",
+          "domainEvidence": "https://www.infobae.com/america/the-new-york-times/2026/12/17/trump-veta-el-proyecto-de-ley-sobre-los-archivos-epstein-antes-de-que-entre-en-vigor/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/economia/",
+            "/america/",
+            "/tendencias/",
+            "/estados-unidos/",
+            "/the-new-york-times/",
+            "/the-washington-post/",
+            "/the-economist/",
+            "/fortune/",
+            "/harvard-business-review/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "politico.com": {
+      "credits": [
+        "Politico"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/vu-des-etats-unis-donald-trump-l-homme-le-plus-influent-d-europe-qui-deteste-les-europeens_238374",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French article on Trump and Europe identifies Politico, labels the translation and links directly to politico.com.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "propublica.org": {
+      "credits": [
+        "ProPublica"
+      ],
+      "partners": [
+        {
+          "publisher": "Noticias Telemundo",
+          "domain": "www.telemundo.com",
+          "language": "Spanish",
+          "evidence": "https://www.telemundo.com/noticias/noticias-telemundo/salud/un-desastre-de-salud-publica-texas-no-exige-alarmas-de-monoxido-de-carbono-sus-residentes-tmna3880540",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "Telemundo credits NBC News, ProPublica and The Texas Tribune in this jointly reported investigation, identifying the Spanish translation.",
+          "domainEvidence": "https://www.telemundo.com/noticias/noticias-telemundo/internacional/iran-nunca-planeo-matar-trump-presidente-irani-masoud-pezeshkian-rcna187707",
+          "editions": [
+            {
+              "original": "https://www.propublica.org/article/texas-carbon-monoxide-poisoning",
+              "headline": "Texas Enabled the Worst Carbon Monoxide Poisoning Catastrophe in Recent U.S. History",
+              "author": "Perla Trevizo, Ren Larson, Lexi Churchill, Mike Hixenbaugh and Suzy Khimm",
+              "date": "2021-04-29",
+              "url": "https://www.telemundo.com/noticias/noticias-telemundo/salud/un-desastre-de-salud-publica-texas-no-exige-alarmas-de-monoxido-de-carbono-sus-residentes-tmna3880540",
+              "title": "\"Un desastre de salud pública\": Texas no exige alarmas de monóxido de carbono. Sus residentes más vulnerables pagaron el precio",
+              "published": "2021-04-29",
+              "credit": "ProPublica",
+              "note": "Telemundo identifies its translation of the joint ProPublica, Texas Tribune and NBC News investigation. All five authors and the original publication date match."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "thehill.com": {
+      "credits": [
+        "The Hill"
+      ],
+      "partners": [
+        {
+          "publisher": "ElCato.org",
+          "domain": "www.elcato.org",
+          "language": "Spanish",
+          "evidence": "https://www.elcato.org/estimule-la-oferta-no-la-demanda-durante-la-pandemia",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Spanish pandemic column identifies The Hill as the original publisher, links to it and gives its publication date.",
+          "domainEvidence": "https://www.elcato.org/la-institucion",
+          "editions": [
+            {
+              "original": "https://thehill.com/blogs/congress-blog/economy-budget/488373-boost-supply-not-demand-during-the-pandemic",
+              "headline": "Boost Supply, Not Demand, During the Pandemic",
+              "author": "Chris Edwards",
+              "url": "https://www.elcato.org/estimule-la-oferta-no-la-demanda-durante-la-pandemia",
+              "title": "Estimule la oferta, no la demanda, durante la pandemia",
+              "published": "2020-03-24",
+              "credit": "The Hill",
+              "note": "ElCato links to The Hill and dates the original March 20. The author's English copy says March 19, so the source date is omitted. See https://www.cato.org/commentary/boost-supply-not-demand-during-pandemic"
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "usatoday.com": {
+      "credits": [
+        "USA Today"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/vie-privee-aux-etats-unis-la-fronde-contre-les-lecteurs-de-plaques-automobiles-unit-democrates-et-republicains_258954",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French license-plate reader story names USA Today, credits the translator and links to the original.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://eu.usatoday.com/story/news/crime/2026/08/08/flock-camera-vandalism-controversy/91194591007/",
+              "headline": "Flock cameras are so controversial people are sabotaging them. Why?",
+              "author": "N'dea Yancey-Bragg",
+              "date": "2026-08-08",
+              "url": "https://www.courrierinternational.com/article/vie-privee-aux-etats-unis-la-fronde-contre-les-lecteurs-de-plaques-automobiles-unit-democrates-et-republicains_258954",
+              "title": "Aux États-Unis, la fronde contre les lecteurs de plaques automobiles unit démocrates et républicains",
+              "published": "2026-08-25",
+              "credit": "USA Today",
+              "note": "Courrier international links to this European USA Today URL and names the author and translator. The English headline and byline appear in the syndicated copy at https://currently.att.yahoo.com/att/flock-cameras-attract-critics-vandals-100314651.html"
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "vox.com": {
+      "credits": [
+        "Vox"
+      ],
+      "partners": [
+        {
+          "publisher": "ElCato.org",
+          "domain": "www.elcato.org",
+          "language": "Spanish",
+          "evidence": "https://www.elcato.org/el-sueno-de-trump-es-un-gigantesco-fondo-para-sobornos-al-que-el-congreso-no-puede-tocar",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Spanish column names Vox.com and gives the original publication date.",
+          "domainEvidence": "https://www.elcato.org/la-institucion",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        },
+        {
+          "publisher": "Internazionale",
+          "domain": "www.internazionale.it",
+          "language": "Italian",
+          "evidence": "https://www.internazionale.it/magazine/abdallah-fayyad/2025/06/12/prove-tecniche-di-autoritarismo",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Italian edition credits Abdallah Fayyad of Vox in the article byline.",
+          "domainEvidence": "https://www.internazionale.it/about/",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "washingtonpost.com": {
+      "credits": [
+        "The Washington Post"
+      ],
+      "partners": [
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/noticias/2017/05/21/infobae-presenta-su-alianza-de-contenidos-con-vice-com-y-the-washington-post/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "Infobae announced selected Post reporting in Spanish. A separately published 2026 story confirms the partner domain.",
+          "domainEvidence": "https://www.infobae.com/wapo/2026/04/26/dentro-de-la-caotica-cena-de-corresponsales-de-la-casa-blanca-agachense-agachense/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/economia/",
+            "/america/",
+            "/tendencias/",
+            "/estados-unidos/",
+            "/the-new-york-times/",
+            "/the-washington-post/",
+            "/the-economist/",
+            "/fortune/",
+            "/harvard-business-review/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "bbc.com": {
+      "credits": [
+        "BBC"
+      ],
+      "partners": [
+        {
+          "publisher": "Internazionale",
+          "domain": "www.internazionale.it",
+          "language": "Italian",
+          "evidence": "https://www.internazionale.it/magazine/luke-waterson/2024/10/17/arcipelago-infinito",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Stockholm archipelago feature credits Luke Waterson and the BBC. This establishes a single Italian edition.",
+          "domainEvidence": "https://www.internazionale.it/about/",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "elpais.com": {
+      "credits": [
+        "El País"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/opinion-oui-je-crois-que-rosal-a-est-le-veritable-messie-que-le-monde-attendait_242741",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Rosalía opinion article credits El País, identifies a translation from Spanish and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://elpais.com/television/2026-04-07/si-creo-en-rosalia-como-la-nueva-mesias-que-el-mundo-estaba-esperando.html",
+              "headline": "Sí: creo en Rosalía como la nueva mesías que el mundo estaba esperando",
+              "author": "Jesús Ruiz Mantilla",
+              "date": "2026-04-07",
+              "url": "https://www.courrierinternational.com/article/opinion-oui-je-crois-que-rosal-a-est-le-veritable-messie-que-le-monde-attendait_242741",
+              "title": "Oui, je crois que Rosalía est le véritable messie que le monde attendait",
+              "published": "2026-04-11",
+              "credit": "El País",
+              "note": "Courrier international links directly to the original and names the source and language. The French edition omits the accent on the author’s first name.",
+              "byline": "Jesus Ruiz Mantilla"
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        },
+        {
+          "publisher": "Internazionale",
+          "domain": "www.internazionale.it",
+          "language": "Italian",
+          "evidence": "https://www.internazionale.it/notizie/juan-villoro/2019/02/14/una-storia-tra-amici",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "Internazionale identifies the original El País story by Juan Villoro as Entre amigos. The original ran in multiple parts.",
+          "domainEvidence": "https://www.internazionale.it/about/",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "japantimes.co.jp": {
+      "credits": [
+        "The Japan Times"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/japon-a-tokyo-la-convivialite-a-la-francaise-du-quartier-de-nishi-ogikubo_242315",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Nishi-Ogikubo article credits The Japan Times, identifies a translation from English and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.japantimes.co.jp/community/2026/02/16/issues/nishiogikubo-french-bistro/",
+              "headline": "Games and gab at a French pub in western Tokyo",
+              "author": "Aviraj Gokool",
+              "date": "2026-02-16",
+              "url": "https://www.courrierinternational.com/article/japon-a-tokyo-la-convivialite-a-la-francaise-du-quartier-de-nishi-ogikubo_242315",
+              "title": "À Tokyo, la convivialité à la française du quartier de Nishi-Ogikubo",
+              "published": "2026-06-14",
+              "credit": "The Japan Times",
+              "note": "Courrier international links directly to the original and names the source and language. The Japan Times’ community index lists Aviraj Gokool’s original in February, nearly four months before the translation."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "lemonde.fr": {
+      "credits": [
+        "Le Monde"
+      ],
+      "partners": [
+        {
+          "publisher": "El País",
+          "domain": "elpais.com",
+          "language": "Spanish",
+          "evidence": "https://elpais.com/internacional/2022-08-24/geopolitica-del-ataque-a-salman-rushdie.html",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Rushdie opinion piece credits Le Monde as the original publisher and Le Grand Continent for the Spanish translation.",
+          "domainEvidence": "https://elpais.com/info/aviso-legal/",
+          "editions": [
+            {
+              "original": "https://www.lemonde.fr/international/article/2022/08/14/l-attaque-contre-salman-rushdie-acte-l-ubiquite-et-la-resilience-d-un-phenomene-djihadiste-multiforme-sur-le-sol-meme-de-l-occident_6138018_3210.html",
+              "headline": "Gilles Kepel : « Avec l’attaque contre Salman Rushdie, le djihadisme chiite a-t-il dépassé les logiques d’Etat de ses concepteurs iraniens ? »",
+              "author": "Gilles Kepel",
+              "date": "2022-08-14",
+              "url": "https://elpais.com/internacional/2022-08-24/geopolitica-del-ataque-a-salman-rushdie.html",
+              "title": "Geopolítica del ataque a Salman Rushdie",
+              "published": "2022-08-24",
+              "credit": "Le Monde",
+              "note": "El País credits Le Monde and the translator Le Grand Continent. The original author, timing and specific analysis align. No direct original link in the credit."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        },
+        {
+          "publisher": "Il Grand Continent",
+          "domain": "legrandcontinent.eu",
+          "language": "Italian",
+          "evidence": "https://legrandcontinent.eu/it/2022/08/18/capire-lattacco-a-salman-rushdie/",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Italian edition of Gilles Kepel’s Rushdie analysis credits the French original in Le Monde.",
+          "domainEvidence": "https://legrandcontinent.eu/fr/wp-content/uploads/sites/2/2021/12/Presentation-Prix-du-Grand-Continent.pdf",
+          "editions": [
+            {
+              "original": "https://www.lemonde.fr/international/article/2022/08/14/l-attaque-contre-salman-rushdie-acte-l-ubiquite-et-la-resilience-d-un-phenomene-djihadiste-multiforme-sur-le-sol-meme-de-l-occident_6138018_3210.html",
+              "headline": "Gilles Kepel : « Avec l’attaque contre Salman Rushdie, le djihadisme chiite a-t-il dépassé les logiques d’Etat de ses concepteurs iraniens ? »",
+              "author": "Gilles Kepel",
+              "date": "2022-08-14",
+              "url": "https://legrandcontinent.eu/it/2022/08/18/capire-lattacco-a-salman-rushdie/",
+              "title": "Geopolitica dell’attacco a Salman Rushdie",
+              "published": "2022-08-18",
+              "credit": "Le Monde",
+              "note": "Il Grand Continent credits Le Monde. The author, timing and specific analysis align. No direct original link in the credit."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "reuters.com": {
+      "credits": [
+        "Reuters"
+      ],
+      "partners": [
+        {
+          "publisher": "Zonebourse",
+          "domain": "www.zonebourse.com",
+          "language": "French",
+          "evidence": "https://www.zonebourse.com/actualite-bourse/anthropic-et-openai-ont-repondu-aux-questions-de-la-ue-indique-un-porte-parole-de-la-commission-ce7850d8de81f222",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The December 2026 report on European Commission questions to AI companies explicitly credits Reuters and names Zonebourse as translator.",
+          "domainEvidence": "https://www.zonebourse.com/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        },
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/america/agencias/2022/11/29/senegal-gana-2-1-a-ecuador-y-lo-elimina-del-mundial/",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Senegal–Ecuador match report credits Reuters and its Spanish desk. This verifies one Spanish wire item without identifying a corresponding English URL.",
+          "domainEvidence": "https://www.infobae.com/terminos-y-condiciones/",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "scmp.com": {
+      "credits": [
+        "South China Morning Post"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/temoignage-j-ai-fini-par-me-sentir-vraiment-chez-moi-en-chine_244122",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Stephanie Sam article credits South China Morning Post, identifies a translation from English and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.scmp.com/opinion/china-opinion/article/3351898/china-time-geopolitical-flux-i-feel-right-home",
+              "headline": "In China at a time of geopolitical flux, I feel right at home",
+              "author": "Stephanie Sam",
+              "date": "2026-05-02",
+              "url": "https://www.courrierinternational.com/article/temoignage-j-ai-fini-par-me-sentir-vraiment-chez-moi-en-chine_244122",
+              "title": "J’ai fini par me sentir vraiment chez moi en Chine",
+              "published": "2026-06-15",
+              "credit": "South China Morning Post",
+              "note": "Courrier international links directly to the original and names the source and language. Stephanie Sam is credited on both articles."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "spiegel.de": {
+      "credits": [
+        "Der Spiegel"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/vu-d-allemagne-emmanuel-macron-ou-la-malediction-du-charisme_234871",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Macron editorial article credits Der Spiegel, identifies a translation from German and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.spiegel.de/ausland/frankreich-in-der-regierungskrise-wie-emmanuel-macron-opfer-seines-egos-wurde-a-28ee4457-95d2-41b3-815d-62902cd0b64e",
+              "headline": "Wie Macron zum Opfer seines Egos wurde",
+              "author": "René Pfister",
+              "date": "2025-09-05",
+              "url": "https://www.courrierinternational.com/article/vu-d-allemagne-emmanuel-macron-ou-la-malediction-du-charisme_234871",
+              "title": "Emmanuel Macron ou la malédiction du charisme",
+              "published": "2025-09-09",
+              "credit": "Der Spiegel",
+              "note": "Courrier international links directly to the original and names the source and language. René Pfister is credited on both articles."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "straitstimes.com": {
+      "credits": [
+        "The Straits Times"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/societe-l-asie-du-sud-est-desemparee-face-a-une-vague-d-attaques-menees-par-des-adolescents_273410",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The youth violence article credits The Straits Times, identifies a translation from English and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.straitstimes.com/asia/se-asia/no-recruiter-no-clear-ideology-south-east-asias-changing-youth-extremism-threat",
+              "headline": "S-E Asia confronts a new wave of leaderless youth extremism: How parents, schools can spot it early",
+              "author": "Hariz Baharudin, Mara Cepeda, May Wong and Muzliza Mustafa",
+              "date": "2026-09-20",
+              "url": "https://www.courrierinternational.com/article/societe-l-asie-du-sud-est-desemparee-face-a-une-vague-d-attaques-menees-par-des-adolescents_273410",
+              "title": "L’Asie du Sud-Est désemparée face à une vague d’attaques menées par des adolescents",
+              "published": "2026-10-09",
+              "credit": "The Straits Times",
+              "note": "Courrier international links directly to the original and names the source and language. The final author’s given name differs by one letter on the partner page.",
+              "byline": "Hariz Baharudin, Mara Cepeda, May Wong et Muzlila Mustafa"
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "thehindu.com": {
+      "credits": [
+        "The Hindu"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/cosmetique-avec-l-ayurveda-l-inde-se-fait-une-beaute-mondiale",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Ayurveda article credits The Hindu, identifies a translation from English and links to the original. The French edition is marked for subscribers.",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "editions": [
+            {
+              "original": "https://www.thehindu.com/life-and-style/luxury/luxury-ayurveda-a-beauty-kama-forest-essentials-purearth-ayurvedic-skincare-fable-and-mane/article67971221.ece",
+              "headline": "Luxury Ayurveda | Is this the year of A-beauty?",
+              "author": "Gayatri Rangachari Shah",
+              "date": "2024-03-22",
+              "url": "https://www.courrierinternational.com/article/cosmetique-avec-l-ayurveda-l-inde-se-fait-une-beaute-mondiale",
+              "title": "Avec l’ayurvéda, l’Inde se fait une beauté mondiale",
+              "published": "2024-05-25",
+              "credit": "The Hindu",
+              "note": "Courrier international links directly to the original and names the source and language. The author’s Muck Rack index supplies the original date and headline. The original page could not be independently read."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "barrons.com": {
+      "credits": [
+        "Barron’s"
+      ],
+      "partners": [
+        {
+          "publisher": "Barron’s Digest (Jiji)",
+          "domain": "financial.jiji.com",
+          "language": "Japanese",
+          "evidence": "https://financial.jiji.com/news/news20191216_01.html",
+          "scope": "ongoing",
+          "note": "Jiji and Dow Jones select and translate weekly articles.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://financial.jiji.com/service/barrons_digest.html",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "bloomberg.com": {
+      "credits": [
+        "Bloomberg"
+      ],
+      "partners": [
+        {
+          "publisher": "Bloomberg Línea",
+          "domain": "www.bloomberglinea.com",
+          "language": "Spanish",
+          "evidence": "https://www.bloomberglinea.com/sobre-bloomberg-linea/",
+          "scope": "ongoing",
+          "note": "Falic Media agreement covers translated news alongside local reporting.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.bloomberglinea.com/2021/08/10/bloomberg-linea-hace-su-lanzamiento-oficial-con-nueve-sitios-en-america-latina/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/negocios/",
+            "/mundo/",
+            "/mercados/",
+            "/tecnologia/",
+            "/economia/",
+            "/internacional/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "businessinsider.com": {
+      "credits": [
+        "Business Insider"
+      ],
+      "partners": [
+        {
+          "publisher": "Business Insider Japan",
+          "domain": "www.businessinsider.jp",
+          "language": "Japanese",
+          "evidence": "https://www.businessinsider.jp/prime_about/",
+          "scope": "ongoing",
+          "note": "Japanese edition identifies translations from the international network.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.businessinsider.jp/about/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/article/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "economist.com": {
+      "credits": [
+        "The Economist"
+      ],
+      "partners": [
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/tendencias/2023/09/21/infobae-publica-contenidos-premium-de-los-mas-influyentes-medios-internacionales/",
+          "scope": "ongoing",
+          "note": "Infobae describes acquired rights or continuing distribution for selected material. Not a grant for the entire catalogue.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.infobae.com/noticias/2017/05/21/infobae-presenta-su-alianza-de-contenidos-con-vice-com-y-the-washington-post/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/economia/",
+            "/america/",
+            "/tendencias/",
+            "/estados-unidos/",
+            "/the-new-york-times/",
+            "/the-washington-post/",
+            "/the-economist/",
+            "/fortune/",
+            "/harvard-business-review/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "JBpress",
+          "domain": "jbpress.ismedia.jp",
+          "language": "Japanese",
+          "evidence": "https://jbpress.ismedia.jp/articles/-/98521",
+          "scope": "article",
+          "note": "Issue and originating title explicitly credited.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://jbpress.ismedia.jp/articles/-/85517",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "fastcompany.com": {
+      "credits": [
+        "Fast Company"
+      ],
+      "partners": [
+        {
+          "publisher": "Fast Company México",
+          "domain": "fastcompany.mx",
+          "language": "Spanish",
+          "evidence": "https://www.prnewswire.com/mx/comunicados-de-prensa/llega-a-mexico-fast-company-la-plataforma-de-contenidos-mas-relevante-en-negocios-innovacion-y-diseno-302256241.html",
+          "scope": "ongoing",
+          "note": "Publisher announced a licensed Spanish edition. Local stories also appear.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://fastcompany.mx/2025/10/24/motor-secreto-f1-chips-datos-ia/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/tech/",
+            "/news/",
+            "/impact/",
+            "/innovacion/",
+            "/negocios/",
+            "/tecnologia/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "forbes.com": {
+      "credits": [
+        "Forbes"
+      ],
+      "partners": [
+        {
+          "publisher": "Forbes México",
+          "domain": "forbes.com.mx",
+          "language": "Spanish",
+          "evidence": "https://forbes.com.mx/como-donald-trump-gano-miles-de-millones-gracias-a-la-politica/",
+          "scope": "article",
+          "note": "Article explicitly identifies Forbes US as original publisher.",
+          "verified": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "fortune.com": {
+      "credits": [
+        "Fortune"
+      ],
+      "partners": [
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/tendencias/2023/09/21/infobae-publica-contenidos-premium-de-los-mas-influyentes-medios-internacionales/",
+          "scope": "ongoing",
+          "note": "Infobae describes acquired rights or continuing distribution for selected material. Not a grant for the entire catalogue.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.infobae.com/noticias/2017/05/21/infobae-presenta-su-alianza-de-contenidos-con-vice-com-y-the-washington-post/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/economia/",
+            "/america/",
+            "/tendencias/",
+            "/estados-unidos/",
+            "/the-new-york-times/",
+            "/the-washington-post/",
+            "/the-economist/",
+            "/fortune/",
+            "/harvard-business-review/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "ft.com": {
+      "credits": [
+        "Financial Times"
+      ],
+      "partners": [
+        {
+          "publisher": "Diario Financiero",
+          "domain": "www.df.cl",
+          "language": "Spanish",
+          "evidence": "https://www.df.cl/empresas/industria/financial-times-alcanza-meta-historica-de-1-millon-de-suscriptores",
+          "scope": "ongoing",
+          "note": "DF states that it holds Chilean syndication rights. The December 2026 edition separately credits Financial Times. These rights do not transfer to NHI.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.df.cl/quienes_somos",
+          "editions": [
+            {
+              "original": "https://www.ft.com/content/7ec715e0-e1f3-42d4-89d1-d5ee9f63baa0",
+              "headline": "Sergey Brin’s remaking of Google",
+              "author": "Stephen Morris and Madhumita Murgia",
+              "date": "2026-12-17",
+              "url": "https://www.df.cl/internacional/ft/la-transformacion-de-google-de-la-mano-de-sergey-brin",
+              "title": "La transformación de Google de la mano de Sergey Brin",
+              "published": "2026-12-17",
+              "credit": "Financial Times",
+              "byline": "Financial Times",
+              "authorEvidence": "https://muckrack.com/stephen-morris/articles",
+              "note": "The Spanish edition uses a corporate byline. Matched by bilingual editorial review, publication day, subject, opening and FT credit. Completeness unknown."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true,
+          "paths": [
+            "/internacional/ft/"
+          ]
+        }
+      ]
+    },
+    "hbr.org": {
+      "credits": [
+        "Harvard Business Review"
+      ],
+      "partners": [
+        {
+          "publisher": "Infobae",
+          "domain": "www.infobae.com",
+          "language": "Spanish",
+          "evidence": "https://www.infobae.com/tendencias/2023/09/21/infobae-publica-contenidos-premium-de-los-mas-influyentes-medios-internacionales/",
+          "scope": "ongoing",
+          "note": "Infobae describes acquired rights or continuing distribution for selected material. Not a grant for the entire catalogue.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.infobae.com/noticias/2017/05/21/infobae-presenta-su-alianza-de-contenidos-con-vice-com-y-the-washington-post/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/economia/",
+            "/america/",
+            "/tendencias/",
+            "/estados-unidos/",
+            "/the-new-york-times/",
+            "/the-washington-post/",
+            "/the-economist/",
+            "/fortune/",
+            "/harvard-business-review/"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "nikkei.com": {
+      "credits": [
+        "Nikkei"
+      ],
+      "partners": [
+        {
+          "publisher": "Nikkei Chinese",
+          "domain": "cn.nikkei.com",
+          "language": "Chinese",
+          "evidence": "https://marketing.nikkei.com/media/global/file/Chinese%20Nikkei%20_Media%20Kit%28EN%29%202022.pdf#page=1",
+          "scope": "ongoing",
+          "note": "Nikkei media kit describes its Chinese edition with selected coverage.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://marketing.nikkei.com/media/global/file/Medlia_Kit_2022_JP.pdf#page=1",
+          "enabled": false
+        }
+      ]
+    },
+    "wsj.com": {
+      "credits": [
+        "The Wall Street Journal"
+      ],
+      "partners": [
+        {
+          "publisher": "Jomo Shimbun",
+          "domain": "www.jomo-news.co.jp",
+          "language": "Japanese",
+          "evidence": "https://prtimes.jp/main/html/rd/p/000000007.000099783.html",
+          "scope": "ongoing",
+          "note": "Publisher reports an agreement for selected Japanese WSJ pieces. Distribution domain awaiting independent review.",
+          "verified": "2026-12-18",
+          "enabled": false
+        },
+        {
+          "publisher": "ElCato.org",
+          "domain": "www.elcato.org",
+          "language": "Spanish",
+          "scope": "article",
+          "evidence": "https://www.elcato.org/como-argentina-paso-ser-un-caso-perdido",
+          "verified": "2026-12-18",
+          "note": "Names the author, original publication date and express WSJ permission. No reviewed original article URL.",
+          "domainEvidence": "https://www.elcato.org/la-institucion",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "404media.co": {
+      "credits": [
+        "404 Media"
+      ],
+      "partners": [
+        {
+          "publisher": "404 Media (Spanish project)",
+          "domain": "www.404media.co",
+          "language": "Spanish",
+          "evidence": "https://www.404media.co/filtracion-revela-el-plan-de-palantir-para-ayudar-al-ice-a-deportar-personas/",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "First-party translation of the April 2025 report. The publisher explicitly offers free Spanish access for this story.",
+          "domainEvidence": "https://www.404media.co/were-publishing-our-ice-reporting-in-spanish/",
+          "editions": [
+            {
+              "original": "https://www.404media.co/leaked-palantirs-plan-to-help-ice-deport-people/",
+              "headline": "Leaked: Palantir’s Plan to Help ICE Deport People",
+              "author": "Joseph Cox",
+              "date": "2025-04-17",
+              "url": "https://www.404media.co/filtracion-revela-el-plan-de-palantir-para-ayudar-al-ice-a-deportar-personas/",
+              "title": "Filtración revela el plan de Palantir para ayudar al ICE a deportar personas",
+              "published": "2025-07-22",
+              "credit": "404 Media",
+              "documentLanguage": "en",
+              "openStatement": "lo ponemos a disposición del público de forma gratuita",
+              "note": "The Spanish article explicitly identifies the April 2025 original and free access. Both credit Joseph Cox. The site template declares English. Further translation rights unverified."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "technologyreview.com": {
+      "credits": [
+        "MIT Technology Review"
+      ],
+      "partners": [
+        {
+          "publisher": "MIT Technology Review en español",
+          "domain": "www.technologyreview.es",
+          "language": "Spanish",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "domainEvidence": "https://www.technologyreview.es/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/s/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "MIT Technology Review Italia",
+          "domain": "www.technologyreview.it",
+          "language": "Italian",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "enabled": false
+        },
+        {
+          "publisher": "MIT Technology Review Japan",
+          "domain": "www.technologyreview.jp",
+          "language": "Japanese",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "domainEvidence": "https://www.technologyreview.jp/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/s/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "MIT Technology Review Korea",
+          "domain": "www.technologyreview.kr",
+          "language": "Korean",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "domainEvidence": "https://www.technologyreview.kr/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/article/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "MIT Technology Review Brasil",
+          "domain": "mittechreview.com.br",
+          "language": "Portuguese",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "domainEvidence": "https://mittechreview.com.br/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/artigo/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "MIT Technology Review Arabia",
+          "domain": "technologyreview.ae",
+          "language": "Arabic",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "enabled": false
+        },
+        {
+          "publisher": "MIT Technology Review China",
+          "domain": "www.mittrchina.com",
+          "language": "Chinese",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "domainEvidence": "https://www.mittrchina.com/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/news/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "MIT Technology Review (Heise)",
+          "domain": "www.heise.de",
+          "language": "German",
+          "evidence": "https://www.technologyreview.com/international-editions/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "MIT lists this international edition. It may also publish independent reporting.",
+          "enabled": false
+        }
+      ]
+    },
+    "theverge.com": {
+      "credits": [
+        "The Verge"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/enquete-le-client-ce-patron-impitoyable",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French publication credits The Verge, names Josh Dzieza and links to the original.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "wired.com": {
+      "credits": [
+        "WIRED"
+      ],
+      "partners": [
+        {
+          "publisher": "WIRED en Español",
+          "domain": "es.wired.com",
+          "language": "Spanish",
+          "evidence": "https://es.wired.com/articulos/ee-uu-esta-usa-drones-predator-para-vigilar-las-manifestaciones-en-los-angeles",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The Spanish edition explicitly credits the original English WIRED article.",
+          "domainEvidence": "https://es.wired.com/articulos/bienvenidos-a-wired-en-espanol-urbano-hidalgo",
+          "editions": [
+            {
+              "original": "https://www.wired.com/story/cbp-predator-drone-flights-la-protests/",
+              "headline": "The High-Flying Escalation of CBP’s Predator Drone Flights Over LA",
+              "author": "Lily Hay Newman",
+              "date": "2025-06-13",
+              "url": "https://es.wired.com/articulos/ee-uu-esta-usa-drones-predator-para-vigilar-las-manifestaciones-en-los-angeles",
+              "title": "El gobierno de EE UU está usando drones Predator de grado militar para sobrevolar las manifestaciones en Los Ángeles",
+              "published": "2025-06-13",
+              "credit": "WIRED",
+              "note": "Spanish credit links directly to the original. Both pages name Lily Hay Newman on June 13. The English H1 differs from the browser title."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        },
+        {
+          "publisher": "WIRED Japan",
+          "domain": "wired.jp",
+          "language": "Japanese",
+          "evidence": "https://wired.jp/about/wired-japanese-edition/",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "WIRED identifies Japan as one of its local editions.",
+          "domainEvidence": "https://wired.jp/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/article/",
+            "/story/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/crise-les-studios-independants-de-jeux-video-se-demenent-pour-survivre-jusqu-en-2025_223386",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French byline identifies WIRED as the source and labels the story a translation from English.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "nationalgeographic.com": {
+      "credits": [
+        "National Geographic",
+        "nationalgeographic.com"
+      ],
+      "partners": [
+        {
+          "publisher": "National Geographic France",
+          "domain": "www.nationalgeographic.fr",
+          "language": "French",
+          "evidence": "https://www.nationalgeographic.fr/sciences/beaute-culture-les-cheveux-boucles-auraient-ils-joue-un-role-dans-levolution-humaine",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French edition credits nationalgeographic.com and identifies this as an update of a 2023 English story.",
+          "domainEvidence": "https://www.nationalgeographic.fr/sciences/2022/09/des-paleontologues-decouvrent-le-chainon-manquant-de-levolution-des-vertebres",
+          "editions": [
+            {
+              "original": "https://www.nationalgeographic.com/premium/article/curly-hair-evolutionary-advantage-brain-protect",
+              "headline": "Why curly hair was an evolutionary advantage",
+              "author": "Tom Metcalfe",
+              "date": "2023-06-20",
+              "url": "https://www.nationalgeographic.fr/sciences/beaute-culture-les-cheveux-boucles-auraient-ils-joue-un-role-dans-levolution-humaine",
+              "title": "Les cheveux bouclés auraient-ils joué un rôle dans l'évolution humaine ?",
+              "published": "2026-12-16",
+              "credit": "nationalgeographic.com",
+              "note": "Updated French edition identifies the 2023 English source and the same author, researcher and study. No evidence of verbatim completeness."
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "nature.com": {
+      "credits": [
+        "Nature"
+      ],
+      "partners": [
+        {
+          "publisher": "Nature Digest",
+          "domain": "www.natureasia.com",
+          "language": "Japanese",
+          "evidence": "https://www.natureasia.com/ja-jp/ndigest/journal-information",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "Nature Portfolio identifies translated news, features and excerpts in its Japanese digest.",
+          "domainEvidence": "https://www.natureasia.com/ja-jp/ndigest/voices",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/ja-jp/ndigest/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/sante-la-menopause-un-sujet-de-recherche-en-manque-de-financement_229949",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French byline identifies Nature as the source and labels the story a translation from English.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "newscientist.com": {
+      "credits": [
+        "New Scientist"
+      ],
+      "partners": [
+        {
+          "publisher": "New Scientist Nederland",
+          "domain": "www.newscientist.nl",
+          "language": "Dutch",
+          "evidence": "https://www.newscientist.nl/app/uploads/Portfolio-New-Scientist-1-5.pdf#page=20",
+          "verified": "2026-12-18",
+          "scope": "ongoing",
+          "note": "The Dutch publisher identifies its licensed edition in the 2025 portfolio.",
+          "domainEvidence": "https://www.newscientist.nl/contact/",
+          "domainChecked": "2026-12-18",
+          "paths": [
+            "/nieuws/"
+          ],
+          "enabled": true
+        },
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/sciences-non-les-chats-n-ont-pas-besoin-de-nous-mais-ils-nous-aiment-quand-meme_202773_1",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French byline identifies New Scientist as the source and labels the story a translation from English.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "science.org": {
+      "credits": [
+        "Science"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/mythe-frankenstein-quand-la-science-peur-du-monstre",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French publication credits Science and links to its original on the historical sciencemag.org domain.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "sciencenews.org": {
+      "credits": [
+        "Science News"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/2011/12/01/depart-de-la-course-a-la-voile-dans-l-espace",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French article credits Science News and links to the original story. The old original link could not be rechecked.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "scientificamerican.com": {
+      "credits": [
+        "Scientific American"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/serie-d-ete-la-guerre-des-emeus-les-australiens-face-aux-feroces-guerriers-a-plumes_139570_1",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French republication names Scientific American and Bec Crew and links to the original blog. The original link could not be rechecked.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "smithsonianmag.com": {
+      "credits": [
+        "Smithsonian"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/paleontologie-dans-les-pas-de-kik-un-mammouth-qui-a-vecu-il-y-a-17-000-ans",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French byline identifies Smithsonian Magazine as the source and labels the story a translation from English.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "statnews.com": {
+      "credits": [
+        "STAT"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/sante-les-medecins-veulent-mieux-que-google-traduction",
+          "verified": "2026-12-18",
+          "scope": "article",
+          "note": "The French byline identifies STAT as the source and labels the story a translation from English.",
+          "domainEvidence": "https://www.courrierinternational.com/page/contact",
+          "editions": [
+            {
+              "original": "https://www.statnews.com/2022/03/16/google-translate-health-care-english/",
+              "headline": "Doctors often turn to Google Translate to talk to patients. They want a better option",
+              "author": "Katie Palmer",
+              "date": "2022-03-16",
+              "url": "https://www.courrierinternational.com/article/sante-les-medecins-veulent-mieux-que-google-traduction",
+              "title": "Les médecins veulent mieux que Google Traduction",
+              "published": "2022-06-13",
+              "credit": "STAT",
+              "note": "The French article marks a translation from STAT and links to Katie Palmer’s exact original. It explicitly requires a subscription. The public French byline shows STAT.",
+              "byline": "STAT"
+            }
+          ],
+          "domainChecked": "2026-12-18",
+          "enabled": true
+        }
+      ]
+    },
+    "foreignaffairs.com": {
+      "credits": [
+        "Foreign Affairs"
+      ],
+      "partners": [
+        {
+          "publisher": "Foreign Affairs Latinoamérica",
+          "domain": "revistafal.com",
+          "language": "Spanish",
+          "evidence": "https://internacionales.itam.mx/es/publicaciones-1",
+          "scope": "ongoing",
+          "note": "ITAM and CFR publish selected translations alongside regional work.",
+          "verified": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "lrb.co.uk": {
+      "credits": [
+        "London Review of Books"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/long-format/dans-nos-archives-attentats-du-13-novembre-le-recit-bouleversant-d-un-proces-historique_192997_1",
+          "scope": "article",
+          "note": "Credits this outlet as the source of an English-to-French translation.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "newyorker.com": {
+      "credits": [
+        "The New Yorker"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/voyage-a-las-vegas-un-petit-bout-d-hawaii-en-plein-nevada_222278",
+          "scope": "article",
+          "note": "Credits this outlet as the source of an English-to-French translation.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "nybooks.com": {
+      "credits": [
+        "The New York Review of Books"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/long-format/recit-mes-ailleurs-comment-la-france-le-ghana-et-l-allemagne-m-ont-liberee-du-carcan-racial-americain_241643",
+          "scope": "article",
+          "note": "Credits this outlet as the source of an English-to-French translation.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "nymag.com": {
+      "credits": [
+        "New York Magazine"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/long-format/idees-sommes-nous-tous-devenus-stupides_245243_1",
+          "scope": "article",
+          "note": "Credits this outlet as the source of an English-to-French translation.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "rollingstone.com": {
+      "credits": [
+        "Rolling Stone"
+      ],
+      "partners": [
+        {
+          "publisher": "Rolling Stone en Español",
+          "domain": "es.rollingstone.com",
+          "language": "Spanish",
+          "evidence": "https://es.rollingstone.com/archivo-rs-cuando-ozzy-osbourne-volvio-del-infierno/",
+          "scope": "article",
+          "note": "Explicitly credits an original US edition from September 2022.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://es.rollingstone.com/wp-content/uploads/2024/04/POLITICA-DE-TRATAMIENTO-DE-DATOS_TASTY-MEDIA.pdf#page=19",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    },
+    "theatlantic.com": {
+      "credits": [
+        "The Atlantic"
+      ],
+      "partners": [
+        {
+          "publisher": "Courrier international",
+          "domain": "www.courrierinternational.com",
+          "language": "French",
+          "evidence": "https://www.courrierinternational.com/article/medias-comment-les-newsfluencers-faconnent-l-information-sur-tiktok_234823",
+          "scope": "article",
+          "note": "Credits this outlet as the source of an English-to-French translation.",
+          "verified": "2026-12-18",
+          "domainEvidence": "https://www.courrierinternational.com/page/mentions-legales",
+          "domainChecked": "2026-12-18",
+          "enabled": false
+        }
+      ]
+    }
+  }
+}

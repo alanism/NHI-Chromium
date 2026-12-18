@@ -59,6 +59,20 @@
         <p id="full-explain" hidden>Uses text already in this page, then the Internet Archive. The publisher is not contacted.</p>
         <details id="full-options" hidden>
           <summary>Other sources</summary>
+          <section id="editions" aria-label="Licensed editions">
+            <button type="button" id="edition-find" aria-controls="edition-review edition-list">Find licensed editions</button>
+            <div id="edition-review" hidden>
+              <p id="edition-recipients"></p>
+              <strong id="edition-query" dir="auto"></strong>
+              <small>These sites see your IP address. NHI sends no original URL, cookies or reading history.</small>
+              <div class="row">
+                <button type="button" id="edition-confirm">Check editions</button>
+                <button type="button" id="edition-cancel">Cancel</button>
+              </div>
+            </div>
+            <p id="edition-status" role="status" aria-atomic="true"></p>
+            <ol id="edition-list"></ol>
+          </section>
           <button id="full-translate" type="button">Google Translate copy</button>
           <small>Google fetches the article. Google sees its address and your IP; the publisher sees Google’s request.</small>
           <button id="full-direct" type="button">Direct copy · shows your IP</button>
